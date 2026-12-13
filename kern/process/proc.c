@@ -846,8 +846,9 @@ cpu_idle(void)
 void lab6_set_priority(uint32_t priority)
 {
     cprintf("set priority to %d\n", priority);
-    if (priority == 0)
-        current->lab6_priority = 1;
-    else
-        current->lab6_priority = priority;
+    bool intr_flag;
+    local_intr_save(intr_flag);
+    sched_account_current();  // Charge elapsed runtime at the old weight.
+    current->lab6_priority = priority ? priority : 1;
+    local_intr_restore(intr_flag);
 }

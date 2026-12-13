@@ -107,10 +107,53 @@ check_jobs(struct sched_class *s)
     cprintf("C %s: stable default, reuse, empty and non-preemption PASS\n", s->name);
 }
 
+static void
+check_cfs(void)
+{
+    struct sched_class *s = &cfs_sched_class;
+    struct run_queue q;
+    struct proc_struct *a = &tasks[0], *b = &tasks[1], *c = &tasks[2];
+    reset_tasks();
+    s->init(&q);
+    assert(!s->pick_next(&q));
+    q.min_vruntime = 100;
+    b->vruntime = 200;
+    s->enqueue(&q, b);
+    s->enqueue(&q, a);
+    s->enqueue(&q, c);
+    assert(a->vruntime == 100 && c->vruntime == 100);
+    assert(s->pick_next(&q) == a && q.proc_num == 3);
+    s->dequeue(&q, a);
+    a->lab6_priority = 0;
+    a->exec_start -= 10000000;
+    s->proc_tick(&q, a);
+    assert(a->need_resched && a->vruntime >= 10000000ULL * 1024);
+    assert(q.min_vruntime == 100);
+    s->enqueue(&q, a);
+    assert(s->pick_next(&q) == c);
+    s->dequeue(&q, c);
+    assert(s->pick_next(&q) == b && q.min_vruntime == 200);
+    s->dequeue(&q, b);
+    b->exec_start -= 10000000;
+    s->account(&q, b);
+    assert(b->vruntime >= 10000000ULL * 512 && b->vruntime < a->vruntime);
+    s->proc_tick(&q, b);
+    assert(!b->need_resched && q.min_vruntime == b->vruntime);
+    s->enqueue(&q, c);
+    assert(c->vruntime == q.min_vruntime);  /* returning sleeper */
+    s->dequeue(&q, a);
+    s->dequeue(&q, c);
+    b->need_resched = 1;
+    s->proc_tick(&q, b);
+    assert(b->need_resched && !q.proc_num && !s->pick_next(&q));
+    cprintf("C CFS: placement, stable ties, weighted time, preemption, sleeper floor PASS\n");
+}
+
 void lab6_c_tests(void)
 {
     check_stride();
     check_jobs(&sjf_sched_class);
     check_jobs(&hrrn_sched_class);
+    check_cfs();
     cprintf("C callbacks PASS\n");
 }

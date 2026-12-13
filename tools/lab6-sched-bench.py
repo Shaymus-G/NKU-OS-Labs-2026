@@ -25,7 +25,8 @@ POLICIES = {"rr": ("default_sched.c", "default_sched_class", "RR_scheduler"),
             "fifo": ("default_sched_fifo.c", "fifo_sched_class", "FIFO_scheduler"),
             "stride": ("default_sched_stride.c", "stride_sched_class", "stride_scheduler"),
             "sjf": ("default_sched_sjf.c", "sjf_sched_class", "SJF_scheduler"),
-            "hrrn": ("default_sched_sjf.c", "hrrn_sched_class", "HRRN_scheduler")}
+            "hrrn": ("default_sched_sjf.c", "hrrn_sched_class", "HRRN_scheduler"),
+            "cfs": ("default_sched_cfs.c", "cfs_sched_class", "CFS_scheduler")}
 SCENARIOS = ("equal", "long_first", "staggered", "short_last")
 
 
@@ -180,7 +181,7 @@ def parse(text, policy, scenario, repetition, checksums):
             assert jobs[0]['first'] < jobs[1]['ready'] < jobs[0]['finish']
         assert all(j['resched_requests'] == 0 and j['selections'] == 1 for j in jobs)
     if policy == 'fifo': assert first_order == finish_order == [0, 1, 2]
-    if policy in ('rr', 'stride'): assert sum(j['resched_requests'] for j in jobs) > 0
+    if policy in ('rr', 'stride', 'cfs'): assert sum(j['resched_requests'] for j in jobs) > 0
     rows = []
     for j in jobs:
         assert j['ready'] <= j['first'] <= j['finish']

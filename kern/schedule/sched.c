@@ -54,7 +54,7 @@ void sched_init(void)
 
 #if (defined(LAB6_SCHED_RR) + defined(LAB6_SCHED_STRIDE) + \
      defined(LAB6_SCHED_FIFO) + defined(LAB6_SCHED_SJF) + \
-     defined(LAB6_SCHED_HRRN)) > 1
+     defined(LAB6_SCHED_HRRN) + defined(LAB6_SCHED_CFS)) > 1
 #error "Select at most one Lab6 scheduling policy"
 #endif
 #if defined(LAB6_SCHED_RR)
@@ -65,6 +65,8 @@ void sched_init(void)
     sched_class = &sjf_sched_class;
 #elif defined(LAB6_SCHED_HRRN)
     sched_class = &hrrn_sched_class;
+#elif defined(LAB6_SCHED_CFS)
+    sched_class = &cfs_sched_class;
 #else
     /* Lab6 final configuration: explicit STRIDE or no selection. */
     sched_class = &stride_sched_class;
@@ -75,6 +77,13 @@ void sched_init(void)
     sched_class->init(rq);
 
     cprintf("sched class: %s\n", sched_class->name);
+}
+
+/* Caller holds the local interrupt guard. */
+void sched_account_current(void)
+{
+    if (sched_class->account && current != idleproc)
+        sched_class->account(rq, current);
 }
 
 void wakeup_proc(struct proc_struct *proc)
@@ -89,6 +98,7 @@ void wakeup_proc(struct proc_struct *proc)
             proc->wait_state = 0;
             if (proc != current)
             {
+                sched_account_current();
                 sched_class_enqueue(proc);
             }
         }
@@ -106,6 +116,7 @@ void schedule(void)
     bool intr_flag;
     local_intr_save(intr_flag);
 
+    sched_account_current();
     current->need_resched = 0;
     if (current->state == PROC_RUNNABLE) {
         sched_class_enqueue(current);
