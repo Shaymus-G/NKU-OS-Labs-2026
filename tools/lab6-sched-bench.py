@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated, common finite-job benchmark for RR/FIFO and future Stride/SJF.
+"""Isolated, common finite-job benchmark for the Lab6 scheduling classes.
 
 Run in Linux/WSL. Source hooks are inserted only into a temporary copy.
 All measured events are buffered in guest memory until the jobs are finished.
@@ -7,6 +7,7 @@ All measured events are buffered in guest memory until the jobs are finished.
 import argparse
 import csv
 import difflib
+from fractions import Fraction
 import hashlib
 import json
 import os
@@ -23,8 +24,9 @@ ROOT = Path(__file__).resolve().parent.parent
 POLICIES = {"rr": ("default_sched.c", "default_sched_class", "RR_scheduler"),
             "fifo": ("default_sched_fifo.c", "fifo_sched_class", "FIFO_scheduler"),
             "stride": ("default_sched_stride.c", "stride_sched_class", "stride_scheduler"),
-            "sjf": ("default_sched_sjf.c", "sjf_sched_class", "SJF_scheduler")}
-SCENARIOS = ("equal", "long_first", "staggered")
+            "sjf": ("default_sched_sjf.c", "sjf_sched_class", "SJF_scheduler"),
+            "hrrn": ("default_sched_sjf.c", "hrrn_sched_class", "HRRN_scheduler")}
+SCENARIOS = ("equal", "long_first", "staggered", "short_last")
 
 
 def replace_once(text, anchor, replacement):
@@ -144,15 +146,21 @@ def parse(text, policy, scenario, repetition, checksums):
     assert result['task_switches'] == sum(e['kind'] == 4 and e['a'] in pid_set and
                                         e['b'] in pid_set for e in events)
     assert sum(j['timer_ticks'] for j in jobs) > 0, "load must span timer interrupts"
+    enqueued = {}
     queue, first_order, finish_order = [], [], []
     for e in events:
         if e['kind'] == 2:
             assert e['a'] not in queue; queue.append(e['a'])
+            enqueued[e['a']] = e['tick']
         elif e['kind'] == 3:
             assert e['a'] in queue
             if policy in ('rr', 'fifo'): assert e['a'] == queue[0]
             if policy == 'sjf':
                 expected = min(queue, key=lambda i: jobs[i]['estimate'])
+                assert e['a'] == expected
+            if policy == 'hrrn':
+                expected = max(queue, key=lambda i: Fraction(
+                    e['tick'] - enqueued[i], jobs[i]['estimate']))
                 assert e['a'] == expected
             queue.remove(e['a'])
         elif e['kind'] == 5:
@@ -166,10 +174,13 @@ def parse(text, policy, scenario, repetition, checksums):
     else:
         assert jobs[0]['ready'] < jobs[1]['ready'] < jobs[2]['ready']
         assert jobs[1]['ready'] < jobs[0]['finish'], "short job must arrive while long job is active"
-    if policy in ('fifo', 'sjf'):
+    if policy in ('fifo', 'sjf', 'hrrn'):
+        assert first_order == finish_order
+        if scenario == 'staggered':
+            assert jobs[0]['first'] < jobs[1]['ready'] < jobs[0]['finish']
         assert all(j['resched_requests'] == 0 and j['selections'] == 1 for j in jobs)
     if policy == 'fifo': assert first_order == finish_order == [0, 1, 2]
-    if policy == 'rr': assert sum(j['resched_requests'] for j in jobs) > 0
+    if policy in ('rr', 'stride'): assert sum(j['resched_requests'] for j in jobs) > 0
     rows = []
     for j in jobs:
         assert j['ready'] <= j['first'] <= j['finish']

@@ -81,8 +81,36 @@ check_stride(void)
             count[0], count[1], count[2], count[3], count[4]);
 }
 
+static void
+check_jobs(struct sched_class *s)
+{
+    struct run_queue q;
+    reset_tasks();
+    s->init(&q);
+    assert(!s->pick_next(&q));
+    for (int i = 2; i >= 0; i--) s->enqueue(&q, &tasks[i]);
+    s->dequeue(&q, &tasks[1]);
+    s->enqueue(&q, &tasks[1]);
+    int order[] = {2, 0, 1};
+    for (int i = 0; i < 3; i++) {
+        struct proc_struct *p = s->pick_next(&q);
+        assert(p == &tasks[order[i]] && p->rq == &q);
+        s->dequeue(&q, p);
+        assert(!p->rq && list_empty(&p->run_link));
+        for (int t = 0; t < 100; t++) s->proc_tick(&q, p);
+        assert(!p->need_resched);
+        p->need_resched = 1;
+        s->proc_tick(&q, p);
+        assert(p->need_resched);
+    }
+    assert(!q.proc_num && !s->pick_next(&q));
+    cprintf("C %s: stable default, reuse, empty and non-preemption PASS\n", s->name);
+}
+
 void lab6_c_tests(void)
 {
     check_stride();
+    check_jobs(&sjf_sched_class);
+    check_jobs(&hrrn_sched_class);
     cprintf("C callbacks PASS\n");
 }

@@ -54,7 +54,8 @@ def main():
     cases = {"callbacks": ["hello"]}
     if not args.only_tests:
         cases.update({"default": ["hello", "exit", "yield", "forktest", "waitkill", "spin", "priority"],
-                      "rr": ["priority"], "stride": ["hello"]})
+                      "rr": ["priority"], "stride": ["hello"],
+                      "sjf": ["hello", "exit", "yield", "forktest"], "hrrn": ["hello", "exit"]})
     with tempfile.TemporaryDirectory(prefix="lab6-c-") as tmp, (logs / "validation.log").open("w") as valid, \
             (logs / "priority.csv").open("w", newline="") as out:
         writer = csv.writer(out, lineterminator="\n")

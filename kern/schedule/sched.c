@@ -53,7 +53,8 @@ void sched_init(void)
     list_init(&timer_list);
 
 #if (defined(LAB6_SCHED_RR) + defined(LAB6_SCHED_STRIDE) + \
-     defined(LAB6_SCHED_FIFO) + defined(LAB6_SCHED_SJF)) > 1
+     defined(LAB6_SCHED_FIFO) + defined(LAB6_SCHED_SJF) + \
+     defined(LAB6_SCHED_HRRN)) > 1
 #error "Select at most one Lab6 scheduling policy"
 #endif
 #if defined(LAB6_SCHED_RR)
@@ -62,6 +63,8 @@ void sched_init(void)
     sched_class = &fifo_sched_class;
 #elif defined(LAB6_SCHED_SJF)
     sched_class = &sjf_sched_class;
+#elif defined(LAB6_SCHED_HRRN)
+    sched_class = &hrrn_sched_class;
 #else
     /* Lab6 final configuration: explicit STRIDE or no selection. */
     sched_class = &stride_sched_class;

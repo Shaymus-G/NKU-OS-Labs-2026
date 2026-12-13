@@ -22,7 +22,7 @@ struct bench_job {
 };
 
 struct bench_event {
-    uint64_t at;
+    uint64_t at, tick;
     int kind, a, b, state, slice, requested;
 };
 
@@ -55,6 +55,7 @@ bench_record(int kind, int a, int b)
 {
     assert(bench_event_count < BENCH_EVENTS);
     struct bench_event *event = &bench_events[bench_event_count++];
+    event->tick = ticks;
     event->at = bench_now(); event->kind = kind; event->a = a; event->b = b;
     event->state = bench_prev_state; event->slice = bench_prev_slice;
     event->requested = bench_prev_requested;
@@ -178,8 +179,8 @@ lab6_bench_run(void)
 {
     lab6_fifo_tests();
     size_t free_before = nr_free_pages();
-    const unsigned lengths[3][BENCH_JOBS] = {{4, 4, 4}, {12, 1, 3}, {12, 1, 3}};
-    assert(BENCH_SCENARIO >= 0 && BENCH_SCENARIO < 3);
+    const unsigned lengths[][BENCH_JOBS] = {{4, 4, 4}, {12, 1, 3}, {12, 1, 3}, {12, 3, 1}};
+    assert(BENCH_SCENARIO >= 0 && BENCH_SCENARIO < 4);
     for (unsigned i = 0; i < BENCH_JOBS; i++) {
         bench_jobs[i].units = lengths[BENCH_SCENARIO][i];
         bench_jobs[i].release_tick = BENCH_SCENARIO == 2 ? 2 * i : 0;
@@ -223,8 +224,9 @@ lab6_bench_run(void)
     /* Buffered trace: no serial I/O while the measured jobs execute. */
     for (unsigned i = 0; i < bench_event_count; i++) {
         struct bench_event *event = &bench_events[i];
-        cprintf("BENCH_EVENT seq=%u at=%lu kind=%d a=%d b=%d state=%d slice=%d requested=%d\n",
-                i, (unsigned long)event->at, event->kind, event->a, event->b,
+        cprintf("BENCH_EVENT seq=%u at=%lu tick=%lu kind=%d a=%d b=%d state=%d slice=%d requested=%d\n",
+                i, (unsigned long)event->at, (unsigned long)event->tick,
+                event->kind, event->a, event->b,
                 event->state, event->slice, event->requested);
     }
     cprintf("BENCH_RESULT switches=%u task_switches=%u free_before=%lu free_after=%lu\n",
