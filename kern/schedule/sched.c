@@ -52,7 +52,19 @@ void sched_init(void)
 {
     list_init(&timer_list);
 
+#if (defined(LAB6_SCHED_RR) + defined(LAB6_SCHED_STRIDE) + \
+     defined(LAB6_SCHED_FIFO) + defined(LAB6_SCHED_SJF)) > 1
+#error "Select at most one Lab6 scheduling policy"
+#endif
+#if defined(LAB6_SCHED_STRIDE)
+    sched_class = &stride_sched_class;
+#elif defined(LAB6_SCHED_FIFO)
+    sched_class = &fifo_sched_class;
+#elif defined(LAB6_SCHED_SJF)
+    sched_class = &sjf_sched_class;
+#else
     sched_class = &default_sched_class;
+#endif
 
     rq = &__rq;
     rq->max_time_slice = MAX_TIME_SLICE;
@@ -85,3 +97,26 @@ void wakeup_proc(struct proc_struct *proc)
 }
 
 //lab4 请补充你在lab4中的代码
+void schedule(void)
+{
+    bool intr_flag;
+    local_intr_save(intr_flag);
+
+    current->need_resched = 0;
+    if (current->state == PROC_RUNNABLE) {
+        sched_class_enqueue(current);
+    }
+
+    struct proc_struct *next = sched_class_pick_next();
+    if (next != NULL) {
+        sched_class_dequeue(next);
+    } else {
+        next = idleproc;
+    }
+
+    next->runs++;
+    if (next != current) {
+        proc_run(next);
+    }
+    local_intr_restore(intr_flag);
+}
