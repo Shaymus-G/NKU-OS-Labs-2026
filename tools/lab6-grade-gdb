@@ -1,0 +1,4 @@
+#!/bin/sh
+# OpenSBI's console can reach the GDB remote channel while the stub is
+# connected. Preserve those bytes in the same log as QEMU's serial output.
+exec riscv64-unknown-elf-gdb bin/kernel "$@" >>.qemu.out 2>&1
