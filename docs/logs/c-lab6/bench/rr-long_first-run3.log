@@ -1,0 +1,143 @@
+COMMAND: qemu-system-riscv64 -machine virt -nographic -bios default -device loader,file=bin/ucore.img,addr=0x80200000
+
+OpenSBI v1.3
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|___\x00/_____|
+        | |
+        |_|
+
+Platform Name             : riscv-virtio,qemu
+Platform Features         : medeleg
+Platform HART Count       : 1
+Platform IPI Device       : aclint-mswi
+Platform Timer Device     : aclint-mtimer @ 10000000Hz
+Platform Console Device   : semihosting
+Platform HSM Device       : ---
+Platform PMU Device       : ---
+Platform Reboot Device    : sifive_test
+Platform Shutdown Device  : sifive_test
+Platform Suspend Device   : ---
+Platform CPPC Device      : ---
+Firmware Base             : 0x80000000
+Firmware Size             : 194 KB
+Firmware RW Offset        : 0x20000
+Firmware RW Size          : 66 KB
+Firmware Heap Offset      : 0x28000
+Firmware Heap Size        : 34 KB (total), 2 KB (reserved), 9 KB (used), 22 KB (free)
+Firmware Scratch Size     : 4096 B (total), 760 B (used), 3336 B (free)
+Runtime SBI Version       : 1.0
+
+Domain0 Name              : root
+Domain0 Boot HART         : 0
+Domain0 HARTs             : 0*
+Domain0 Region00          : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region01          : 0x0000000080000000-0x000000008001ffff M: (R,X) S/U: ()
+Domain0 Region02          : 0x0000000080020000-0x000000008003ffff M: (R,W) S/U: ()
+Domain0 Region03          : 0x0000000000000000-0xffffffffffffffff M: (R,W,X) S/U: (R,W,X)
+Domain0 Next Address      : 0x0000000080200000
+Domain0 Next Arg1         : 0x0000000087000000
+Domain0 Next Mode         : S-mode
+Domain0 SysReset          : yes
+Domain0 SysSuspend        : yes
+
+Boot HART ID              : 0
+Boot HART Domain          : root
+Boot HART Priv Version    : v1.10
+Boot HART Base ISA        : rv64imafdc
+Boot HART ISA Extensions  : time
+Boot HART PMP Count       : 16
+Boot HART PMP Granularity : 4
+Boot HART PMP Address Bits: 54
+Boot HART MHPM Count      : 0
+Boot HART MIDELEG         : 0x0000000000000222
+Boot HART MEDELEG         : 0x000000000000b109
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0206fd4 (virtual)
+  edata  0xc02d1e68 (virtual)
+  end    0xc0326500 (virtual)
+Kernel executable memory footprint: 1178KB
+DTB Init
+HartID: 0
+DTB Address: 0x87000000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+memory management: default_pmm_manager
+PMM: DRAM [0x80000000, 0x88000000), managed end 0x88000000
+PMM: 32768 descriptors, sizeof(Page)=64, free=[0x80527000, 0x88000000), 31449 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+sched class: RR_scheduler
+++ setup timer interrupts
+FIFO TEST: order, reuse, ownership, empty and non-preemptive tick PASS
+BENCH_CONFIG version=1 scenario=1 jobs=3 unit_iterations=20000000 timebase_hz=10000000 checkpoint=4096
+BENCH_JOB id=0 pid=2 estimate=12 release_tick=0 ready=407390 first=408760 finish=6229640 waiting=1460797 selections=9 resched_requests=8 timer_ticks=42 checksum=7389834383765109761
+BENCH_JOB id=1 pid=3 estimate=1 release_tick=0 ready=407997 first=918631 finish=1280931 waiting=510376 selections=1 resched_requests=0 timer_ticks=3 checksum=7662709483399116033
+BENCH_JOB id=2 pid=4 estimate=3 release_tick=0 ready=408002 first=1284298 finish=3411017 waiting=1910953 selections=3 resched_requests=2 timer_ticks=11 checksum=7650396680149032705
+BENCH_EVENT seq=0 at=407710 tick=2 kind=1 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=1 at=407959 tick=2 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=2 at=407997 tick=2 kind=1 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=3 at=407998 tick=2 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=4 at=408002 tick=2 kind=1 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=5 at=408004 tick=2 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=6 at=408366 tick=2 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=7 at=408554 tick=2 kind=4 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=8 at=408846 tick=2 kind=6 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=9 at=918015 tick=7 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=10 at=918378 tick=7 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=11 at=918591 tick=7 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=12 at=918633 tick=7 kind=6 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=13 at=1281069 tick=10 kind=5 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=14 at=1284209 tick=10 kind=3 a=2 b=4 state=3 slice=2 requested=0
+BENCH_EVENT seq=15 at=1284239 tick=10 kind=4 a=3 b=4 state=3 slice=2 requested=0
+BENCH_EVENT seq=16 at=1284300 tick=10 kind=6 a=2 b=4 state=3 slice=2 requested=0
+BENCH_EVENT seq=17 at=1737655 tick=15 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=18 at=1737703 tick=15 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=19 at=1737734 tick=15 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=20 at=2252686 tick=20 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=21 at=2252783 tick=20 kind=4 a=2 b=1 state=2 slice=0 requested=1
+BENCH_EVENT seq=22 at=2253627 tick=20 kind=3 a=2 b=4 state=1 slice=5 requested=0
+BENCH_EVENT seq=23 at=2253631 tick=20 kind=4 a=1 b=4 state=1 slice=5 requested=0
+BENCH_EVENT seq=24 at=2764767 tick=25 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=25 at=2764802 tick=25 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=26 at=2764820 tick=25 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=27 at=3283471 tick=30 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=28 at=3283527 tick=30 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=29 at=3283553 tick=30 kind=4 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=30 at=3411024 tick=31 kind=5 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=31 at=3411142 tick=31 kind=3 a=0 b=2 state=3 slice=4 requested=0
+BENCH_EVENT seq=32 at=3411163 tick=31 kind=4 a=4 b=2 state=3 slice=4 requested=0
+BENCH_EVENT seq=33 at=3897720 tick=36 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=34 at=3897793 tick=36 kind=4 a=2 b=1 state=2 slice=0 requested=1
+BENCH_EVENT seq=35 at=3897891 tick=36 kind=3 a=0 b=2 state=1 slice=5 requested=0
+BENCH_EVENT seq=36 at=3897894 tick=36 kind=4 a=1 b=2 state=1 slice=5 requested=0
+BENCH_EVENT seq=37 at=4409603 tick=41 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=38 at=4409638 tick=41 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=39 at=4923962 tick=46 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=40 at=4924022 tick=46 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=41 at=5435683 tick=51 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=42 at=5435717 tick=51 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=43 at=5947814 tick=56 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=44 at=5947868 tick=56 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=45 at=6229659 tick=58 kind=5 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=46 at=6229826 tick=58 kind=4 a=2 b=1 state=3 slice=3 requested=0
+BENCH_RESULT switches=12 task_switches=6 free_before=31446 free_after=31446
+BENCH_DONE
+qemu-system-riscv64: terminating on signal 15 from pid 63241 (python3)
+
+STOP: observed completion marker; host terminated QEMU
+QEMU EXIT: 0

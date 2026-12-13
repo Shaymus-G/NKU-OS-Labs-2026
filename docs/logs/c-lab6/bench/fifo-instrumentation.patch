@@ -1,0 +1,107 @@
+--- a/kern/process/proc.c
++++ b/kern/process/proc.c
+@@ -1,4 +1,8 @@
+ #include <proc.h>
++#ifdef LAB6_SCHED_BENCH
++#include <lab6_sched_bench.h>
++#endif
++
+ #include <kmalloc.h>
+ #include <string.h>
+ #include <sync.h>
+@@ -662,6 +666,9 @@
+     ret = proc->pid;
+     hash_proc(proc);
+     set_links(proc);
++#ifdef LAB6_SCHED_BENCH
++    if (!lab6_bench_hold(proc))
++#endif
+     wakeup_proc(proc);
+     local_intr_restore(intr_flag);
+     return ret;
+@@ -788,9 +795,15 @@
+ #endif
+ }
+
++#ifdef LAB6_SCHED_BENCH
++#include "../../tools/lab6-sched-bench.inc"
++#endif
+ static int
+ init_main(void *arg)
+ {
++#ifdef LAB6_SCHED_BENCH
++    lab6_bench_run();
++#endif
+     size_t free_before = nr_free_pages();
+     int pid = kernel_thread(user_main, NULL, 0);
+     assert(pid > 0);
+--- a/kern/schedule/sched.c
++++ b/kern/schedule/sched.c
+@@ -1,6 +1,10 @@
+ #include <list.h>
+ #include <sync.h>
+ #include <proc.h>
++#ifdef LAB6_SCHED_BENCH
++#include <lab6_sched_bench.h>
++#endif
++
+ #include <sched.h>
+ #include <stdio.h>
+ #include <assert.h>
+@@ -18,6 +22,9 @@
+ {
+     if (proc != idleproc)
+     {
++#ifdef LAB6_SCHED_BENCH
++        lab6_bench_enqueue(proc);
++#endif
+         sched_class->enqueue(rq, proc);
+     }
+ }
+@@ -117,6 +124,9 @@
+     local_intr_save(intr_flag);
+
+     sched_account_current();
++#ifdef LAB6_SCHED_BENCH
++    lab6_bench_schedule_begin(current);
++#endif
+     current->need_resched = 0;
+     if (current->state == PROC_RUNNABLE) {
+         sched_class_enqueue(current);
+@@ -130,7 +140,13 @@
+     }
+
+     next->runs++;
++#ifdef LAB6_SCHED_BENCH
++    lab6_bench_dispatch(next);
++#endif
+     if (next != current) {
++#ifdef LAB6_SCHED_BENCH
++        lab6_bench_switch(current, next);
++#endif
+         proc_run(next);
+     }
+     local_intr_restore(intr_flag);
+--- a/kern/trap/trap.c
++++ b/kern/trap/trap.c
+@@ -16,6 +16,10 @@
+ #include <sync.h>
+ #include <sbi.h>
+ #include <proc.h>
++#ifdef LAB6_SCHED_BENCH
++#include <lab6_sched_bench.h>
++#endif
++
+
+ #define TICK_NUM 100
+
+@@ -113,6 +117,9 @@
+          */
+         clock_set_next_event();
+         ticks++;
++#ifdef LAB6_SCHED_BENCH
++        lab6_bench_tick();
++#endif
+
+         if (ticks % TICK_NUM == 0) {
+             print_ticks();

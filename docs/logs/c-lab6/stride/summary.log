@@ -1,0 +1,11 @@
+stride/hello: PASS
+stride/exit: PASS
+stride/yield: PASS
+stride/forktest: PASS
+stride/forktree: PASS
+stride/spin: PASS
+stride/waitkill: PASS
+stride/pgdir: PASS
+stride/testbss: PASS
+stride/priority: PASS
+stride/c_lifecycle: PASS

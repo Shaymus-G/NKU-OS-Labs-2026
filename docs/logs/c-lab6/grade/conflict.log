@@ -1,0 +1,14 @@
+kern/schedule/sched.c:58:2: error: #error "Select at most one Lab6 scheduling policy"
+   58 | #error "Select at most one Lab6 scheduling policy"
+      |  ^~~~~
+make: *** Deleting file 'obj/kern/schedule/sched.d'
+kern/schedule/sched.c:58:2: error: #error "Select at most one Lab6 scheduling policy"
+   58 | #error "Select at most one Lab6 scheduling policy"
+      |  ^~~~~
+make: *** Deleting file 'obj/kern/schedule/sched.d'
++ cc kern/schedule/sched.c
+kern/schedule/sched.c: In function 'sched_init':
+kern/schedule/sched.c:58:2: error: #error "Select at most one Lab6 scheduling policy"
+   58 | #error "Select at most one Lab6 scheduling policy"
+      |  ^~~~~
+make: *** [Makefile:162: obj/kern/schedule/sched.o] Error 1

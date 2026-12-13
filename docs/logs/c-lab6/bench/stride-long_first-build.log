@@ -1,0 +1,8 @@
+COMMAND: make -j4 DEFS=-DLAB6_SCHED_STRIDE -DLAB6_SCHED_BENCH -DBENCH_SCENARIO=1 -DBENCH_UNIT_ITERATIONS=20000000
++ cc kern/trap/trap.c
++ cc kern/process/proc.c
++ cc kern/schedule/sched.c
++ ld bin/kernel
+riscv64-unknown-elf-objcopy bin/kernel --strip-all -O binary bin/ucore.img
+
+EXIT: 0

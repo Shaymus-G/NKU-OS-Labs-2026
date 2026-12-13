@@ -1,0 +1,3 @@
+DEFS=-DLAB6_SCHED_SJF make -j4 build-exit
++ cc kern/process/proc.c
++ ld bin/kernel

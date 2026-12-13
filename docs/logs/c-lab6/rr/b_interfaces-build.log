@@ -1,0 +1,7 @@
+COMMAND: make -j4 DEFS=-DLAB6_SCHED_RR -DB_LAB6_RR_TESTS -DTEST=b_interfaces -DTESTSTART=_binary_obj___user_b_interfaces_out_start -DTESTSIZE=_binary_obj___user_b_interfaces_out_size
++ cc kern/schedule/sched.c
++ cc kern/process/proc.c
++ ld bin/kernel
+riscv64-unknown-elf-objcopy bin/kernel --strip-all -O binary bin/ucore.img
+
+EXIT: 0

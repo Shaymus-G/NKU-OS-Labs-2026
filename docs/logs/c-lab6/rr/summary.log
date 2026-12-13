@@ -1,0 +1,12 @@
+rr/hello: PASS
+rr/exit: PASS
+rr/yield: PASS
+rr/forktest: PASS
+rr/forktree: PASS
+rr/spin: PASS
+rr/waitkill: PASS
+rr/pgdir: PASS
+rr/testbss: PASS
+rr/priority: PASS
+rr/b_interfaces: PASS
+rr/c_lifecycle: PASS

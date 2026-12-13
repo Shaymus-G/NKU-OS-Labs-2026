@@ -1,0 +1,9 @@
+360ab9c6f988b86c54bd6a05f69d5589da19c7c0
+lab6 injection complete
+priority:                (3.7s)
+  -check result:                               -RR Scheduler:                             OK
+  -Stride Scheduler:                         OK
+OK
+  -check output:                             OK
+Total Score: 60/60
+exit=0

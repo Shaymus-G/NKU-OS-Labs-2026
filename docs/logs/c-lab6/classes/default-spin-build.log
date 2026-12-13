@@ -1,0 +1,3 @@
+DEFS= make -j4 build-spin
++ cc kern/process/proc.c
++ ld bin/kernel

@@ -1,0 +1,3 @@
+DEFS= make -j4 build-forktest
++ cc kern/process/proc.c
++ ld bin/kernel

@@ -1,0 +1,242 @@
+COMMAND: qemu-system-riscv64 -machine virt -nographic -bios default -device loader,file=bin/ucore.img,addr=0x80200000
+
+OpenSBI v1.3
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|___\x00/_____|
+        | |
+        |_|
+
+Platform Name             : riscv-virtio,qemu
+Platform Features         : medeleg
+Platform HART Count       : 1
+Platform IPI Device       : aclint-mswi
+Platform Timer Device     : aclint-mtimer @ 10000000Hz
+Platform Console Device   : semihosting
+Platform HSM Device       : ---
+Platform PMU Device       : ---
+Platform Reboot Device    : sifive_test
+Platform Shutdown Device  : sifive_test
+Platform Suspend Device   : ---
+Platform CPPC Device      : ---
+Firmware Base             : 0x80000000
+Firmware Size             : 194 KB
+Firmware RW Offset        : 0x20000
+Firmware RW Size          : 66 KB
+Firmware Heap Offset      : 0x28000
+Firmware Heap Size        : 34 KB (total), 2 KB (reserved), 9 KB (used), 22 KB (free)
+Firmware Scratch Size     : 4096 B (total), 760 B (used), 3336 B (free)
+Runtime SBI Version       : 1.0
+
+Domain0 Name              : root
+Domain0 Boot HART         : 0
+Domain0 HARTs             : 0*
+Domain0 Region00          : 0x0000000002000000-0x000000000200ffff M: (I,R,W) S/U: ()
+Domain0 Region01          : 0x0000000080000000-0x000000008001ffff M: (R,X) S/U: ()
+Domain0 Region02          : 0x0000000080020000-0x000000008003ffff M: (R,W) S/U: ()
+Domain0 Region03          : 0x0000000000000000-0xffffffffffffffff M: (R,W,X) S/U: (R,W,X)
+Domain0 Next Address      : 0x0000000080200000
+Domain0 Next Arg1         : 0x0000000087000000
+Domain0 Next Mode         : S-mode
+Domain0 SysReset          : yes
+Domain0 SysSuspend        : yes
+
+Boot HART ID              : 0
+Boot HART Domain          : root
+Boot HART Priv Version    : v1.10
+Boot HART Base ISA        : rv64imafdc
+Boot HART ISA Extensions  : time
+Boot HART PMP Count       : 16
+Boot HART PMP Granularity : 4
+Boot HART PMP Address Bits: 54
+Boot HART MHPM Count      : 0
+Boot HART MIDELEG         : 0x0000000000000222
+Boot HART MEDELEG         : 0x000000000000b109
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc020705e (virtual)
+  edata  0xc02d1e68 (virtual)
+  end    0xc0326500 (virtual)
+Kernel executable memory footprint: 1178KB
+DTB Init
+HartID: 0
+DTB Address: 0x87000000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+memory management: default_pmm_manager
+PMM: DRAM [0x80000000, 0x88000000), managed end 0x88000000
+PMM: 32768 descriptors, sizeof(Page)=64, free=[0x80527000, 0x88000000), 31449 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+sched class: CFS_scheduler
+++ setup timer interrupts
+FIFO TEST: order, reuse, ownership, empty and non-preemptive tick PASS
+BENCH_CONFIG version=1 scenario=0 jobs=3 unit_iterations=20000000 timebase_hz=10000000 checkpoint=4096
+BENCH_JOB id=0 pid=2 estimate=4 release_tick=0 ready=405653 first=407644 finish=4757177 waiting=2896680 selections=15 resched_requests=14 timer_ticks=14 checksum=18018688940490216449
+BENCH_JOB id=1 pid=3 estimate=4 release_tick=0 ready=406366 first=515560 finish=4740793 waiting=2874705 selections=15 resched_requests=14 timer_ticks=14 checksum=18018688940490216449
+BENCH_JOB id=2 pid=4 estimate=4 release_tick=0 ready=406501 first=608732 finish=4773301 waiting=2920108 selections=15 resched_requests=14 timer_ticks=14 checksum=18018688940490216449
+BENCH_EVENT seq=0 at=405999 tick=2 kind=1 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=1 at=406251 tick=2 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=2 at=406367 tick=2 kind=1 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=3 at=406368 tick=2 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=4 at=406502 tick=2 kind=1 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=5 at=406502 tick=2 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=6 at=406867 tick=2 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=7 at=407366 tick=2 kind=4 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=8 at=407746 tick=2 kind=6 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=9 at=515222 tick=3 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=10 at=515356 tick=3 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=11 at=515532 tick=3 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=12 at=515562 tick=3 kind=6 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=13 at=608658 tick=4 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=14 at=608696 tick=4 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=15 at=608708 tick=4 kind=4 a=3 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=16 at=608733 tick=4 kind=6 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=17 at=709820 tick=5 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=18 at=709855 tick=5 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=19 at=709864 tick=5 kind=4 a=4 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=20 at=811876 tick=6 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=21 at=811940 tick=6 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=22 at=811956 tick=6 kind=4 a=3 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=23 at=913496 tick=7 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=24 at=913527 tick=7 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=25 at=913534 tick=7 kind=4 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=26 at=1015979 tick=8 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=27 at=1016004 tick=8 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=28 at=1016016 tick=8 kind=4 a=4 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=29 at=1117948 tick=9 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=30 at=1117976 tick=9 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=31 at=1117983 tick=9 kind=4 a=3 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=32 at=1220253 tick=10 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=33 at=1220290 tick=10 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=34 at=1220302 tick=10 kind=4 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=35 at=1322928 tick=11 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=36 at=1322978 tick=11 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=37 at=1322996 tick=11 kind=4 a=4 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=38 at=1425178 tick=12 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=39 at=1425210 tick=12 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=40 at=1425220 tick=12 kind=4 a=3 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=41 at=1528656 tick=13 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=42 at=1528733 tick=13 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=43 at=1528754 tick=13 kind=4 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=44 at=1630519 tick=14 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=45 at=1630544 tick=14 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=46 at=1630551 tick=14 kind=4 a=4 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=47 at=1732970 tick=15 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=48 at=1732998 tick=15 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=49 at=1733005 tick=15 kind=4 a=3 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=50 at=1835892 tick=16 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=51 at=1835948 tick=16 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=52 at=1835968 tick=16 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=53 at=1938305 tick=17 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=54 at=1938343 tick=17 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=55 at=1938352 tick=17 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=56 at=2039984 tick=18 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=57 at=2039999 tick=18 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=58 at=2040004 tick=18 kind=4 a=3 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=59 at=2143015 tick=19 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=60 at=2143071 tick=19 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=61 at=2143082 tick=19 kind=4 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=62 at=2244856 tick=20 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=63 at=2244879 tick=20 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=64 at=2244887 tick=20 kind=4 a=4 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=65 at=2347171 tick=21 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=66 at=2347195 tick=21 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=67 at=2347201 tick=21 kind=4 a=3 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=68 at=2449352 tick=22 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=69 at=2449375 tick=22 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=70 at=2449384 tick=22 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=71 at=2554098 tick=23 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=72 at=2554179 tick=23 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=73 at=2554213 tick=23 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=74 at=2656210 tick=24 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=75 at=2656247 tick=24 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=76 at=2656260 tick=24 kind=4 a=3 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=77 at=2757950 tick=25 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=78 at=2757967 tick=25 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=79 at=2757971 tick=25 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=80 at=2860365 tick=26 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=81 at=2860382 tick=26 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=82 at=2860385 tick=26 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=83 at=2963845 tick=27 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=84 at=2963896 tick=27 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=85 at=2963913 tick=27 kind=4 a=3 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=86 at=3065774 tick=28 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=87 at=3065842 tick=28 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=88 at=3065850 tick=28 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=89 at=3168191 tick=29 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=90 at=3168221 tick=29 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=91 at=3168228 tick=29 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=92 at=3271407 tick=30 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=93 at=3271445 tick=30 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=94 at=3271459 tick=30 kind=4 a=3 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=95 at=3374065 tick=31 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=96 at=3374095 tick=31 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=97 at=3374114 tick=31 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=98 at=3475852 tick=32 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=99 at=3475869 tick=32 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=100 at=3475872 tick=32 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=101 at=3578695 tick=33 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=102 at=3578721 tick=33 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=103 at=3578730 tick=33 kind=4 a=3 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=104 at=3681702 tick=34 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=105 at=3681759 tick=34 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=106 at=3681774 tick=34 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=107 at=3783107 tick=35 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=108 at=3783119 tick=35 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=109 at=3783122 tick=35 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=110 at=3885179 tick=36 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=111 at=3885215 tick=36 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=112 at=3885228 tick=36 kind=4 a=3 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=113 at=3988543 tick=37 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=114 at=3988580 tick=37 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=115 at=3988590 tick=37 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=116 at=4089881 tick=38 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=117 at=4089908 tick=38 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=118 at=4089914 tick=38 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=119 at=4192263 tick=39 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=120 at=4192292 tick=39 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=121 at=4192300 tick=39 kind=4 a=3 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=122 at=4294986 tick=40 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=123 at=4295018 tick=40 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=124 at=4295029 tick=40 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=125 at=4396797 tick=41 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=126 at=4396830 tick=41 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=127 at=4396840 tick=41 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=128 at=4498522 tick=42 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=129 at=4498549 tick=42 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=130 at=4498558 tick=42 kind=4 a=3 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=131 at=4601770 tick=43 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=132 at=4601833 tick=43 kind=3 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=133 at=4601848 tick=43 kind=4 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=134 at=4704355 tick=44 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=135 at=4704410 tick=44 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=136 at=4704427 tick=44 kind=4 a=4 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=137 at=4740912 tick=44 kind=5 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=138 at=4742224 tick=44 kind=3 a=0 b=2 state=3 slice=0 requested=0
+BENCH_EVENT seq=139 at=4742230 tick=44 kind=4 a=3 b=2 state=3 slice=0 requested=0
+BENCH_EVENT seq=140 at=4757179 tick=44 kind=5 a=0 b=2 state=3 slice=0 requested=0
+BENCH_EVENT seq=141 at=4757214 tick=44 kind=4 a=2 b=1 state=3 slice=0 requested=0
+BENCH_EVENT seq=142 at=4759091 tick=44 kind=3 a=2 b=4 state=1 slice=0 requested=0
+BENCH_EVENT seq=143 at=4759095 tick=44 kind=4 a=1 b=4 state=1 slice=0 requested=0
+BENCH_EVENT seq=144 at=4773305 tick=44 kind=5 a=2 b=4 state=1 slice=0 requested=0
+BENCH_EVENT seq=145 at=4773341 tick=44 kind=4 a=4 b=1 state=3 slice=0 requested=0
+BENCH_RESULT switches=47 task_switches=43 free_before=31446 free_after=31446
+BENCH_DONE
+qemu-system-riscv64: terminating on signal 15 from pid 63241 (python3)
+
+STOP: observed completion marker; host terminated QEMU
+QEMU EXIT: 0

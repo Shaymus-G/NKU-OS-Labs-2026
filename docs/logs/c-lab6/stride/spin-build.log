@@ -1,0 +1,7 @@
+COMMAND: make -j4 DEFS=-DLAB6_SCHED_STRIDE -DTEST=spin -DTESTSTART=_binary_obj___user_spin_out_start -DTESTSIZE=_binary_obj___user_spin_out_size
++ cc kern/process/proc.c
++ cc kern/schedule/sched.c
++ ld bin/kernel
+riscv64-unknown-elf-objcopy bin/kernel --strip-all -O binary bin/ucore.img
+
+EXIT: 0

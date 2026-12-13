@@ -1,0 +1,3 @@
+DEFS=-DLAB6_SCHED_CFS make -j4 build-spin
++ cc kern/process/proc.c
++ ld bin/kernel
