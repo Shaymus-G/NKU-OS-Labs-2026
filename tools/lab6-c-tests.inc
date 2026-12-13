@@ -61,6 +61,21 @@ check_stride(void)
     cprintf("C stride: wrap, zero/extreme weight, reuse, interior removal and tick PASS\n");
 
     reset_tasks();
+    /* A sleeper missed more than half the ring. It rejoins at the floor. */
+    a->lab6_stride = 0x90000000U;
+    s->init(&q);
+    s->enqueue(&q, a);
+    assert(s->pick_next(&q) == a);
+    s->dequeue(&q, a);
+    s->enqueue(&q, a);
+    s->enqueue(&q, b);
+    assert(b->lab6_stride == 0x90000000U && s->pick_next(&q) == b);
+    s->dequeue(&q, b);
+    s->dequeue(&q, a);
+    cprintf("C stride: late arrival outside active pass window PASS\n");
+
+    s->init(&q);
+    reset_tasks();
     unsigned count[5] = {0};
     for (int i = 4; i >= 0; i--) s->enqueue(&q, &tasks[i]);
     for (int n = 0; n < 150000; n++) {

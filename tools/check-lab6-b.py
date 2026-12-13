@@ -148,10 +148,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--log-dir", required=True, type=Path)
     parser.add_argument("--case", action="append", choices=CASES)
+    parser.add_argument("--policy", choices=("rr", "stride"), default="rr")
     args = parser.parse_args()
+    if args.policy == "stride" and args.case and "b_interfaces" in args.case:
+        parser.error("b_interfaces is an RR-specific preemption test")
+    macro = "LAB6_SCHED_" + args.policy.upper()
+    class_name = "RR_scheduler" if args.policy == "rr" else "stride_scheduler"
     logs = args.log_dir.resolve()
     logs.mkdir(parents=True, exist_ok=True)
-    cases = args.case or list(CASES)
+    cases = args.case or [name for name in CASES if args.policy == "rr" or name != "b_interfaces"]
     tracked = [ROOT / "Makefile"]
     for folder in ("kern", "libs", "user", "tools"):
         tracked += [p for p in (ROOT / folder).rglob("*")
@@ -161,7 +166,7 @@ def main():
     manifest = {"base_commit": subprocess.check_output(
         ["git", "-c", "safe.directory=" + str(ROOT), "rev-parse", "HEAD"], cwd=ROOT).decode().strip(),
         "cases": cases, "source_sha256": hashes,
-        "policy": "LAB6_SCHED_RR", "temporary_instrumentation": True}
+        "policy": macro, "temporary_instrumentation": True}
     (logs / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     with (logs / "environment.log").open("w") as env:
         for name in ("riscv64-unknown-elf-gcc", "qemu-system-riscv64", "make", "python3"):
@@ -172,7 +177,7 @@ def main():
         prepare(source, cases)
         with (logs / "summary.log").open("w") as summary:
             for name in cases:
-                flags = ["-DLAB6_SCHED_RR"]
+                flags = ["-D" + macro]
                 if name == "b_interfaces": flags.append("-DB_LAB6_RR_TESTS")
                 if name == "c_lifecycle": flags.append("-DB_LAB6_COW_TESTS")
                 binary = "_binary_obj___user_" + name + "_out"
@@ -184,17 +189,17 @@ def main():
                 command(["make", "-j4", "DEFS=" + " ".join(flags)], source,
                         logs / (name + "-build.log"))
                 text = run_guest(source, logs / (name + "-qemu.log"), 35)
-                expected = (*CASES[name], "sched class: RR_scheduler", DONE.decode())
+                expected = (*CASES[name], "sched class: " + class_name, DONE.decode())
                 missing = [item for item in expected if item not in text]
                 assert not missing and "kernel panic" not in text and "user panic" not in text, (
                     name, missing, "see QEMU log")
                 if name == "b_interfaces":
                     preempted = set(re.findall(r"B RR PREEMPT (\d+) -> \d+ slice=0", text))
                     assert len(preempted) >= 2, "need timer preemption of multiple user processes"
-                result = "rr/" + name + ": PASS"
+                result = args.policy + "/" + name + ": PASS"
                 print(result, flush=True)
                 summary.write(result + "\n"); summary.flush()
-    print("PASS: RR regressions; full make grade deferred until real Stride is available.")
+    print("PASS:", args.policy, "regressions")
 
 
 if __name__ == "__main__":
