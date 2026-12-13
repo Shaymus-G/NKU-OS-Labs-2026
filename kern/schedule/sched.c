@@ -2,16 +2,63 @@
 #include <sync.h>
 #include <proc.h>
 #include <sched.h>
+#include <stdio.h>
 #include <assert.h>
+#include <default_sched.h>
 
-enum { ROUND_ROBIN_TICKS = 4 };
-static unsigned ticks_left;
+// the list of timer
+static list_entry_t timer_list;
 
-void sched_tick(void)
+static struct sched_class *sched_class;
+
+static struct run_queue *rq;
+
+static inline void
+sched_class_enqueue(struct proc_struct *proc)
 {
-    if (current != NULL && (ticks_left == 0 || --ticks_left == 0)) {
-        current->need_resched = 1;
+    if (proc != idleproc)
+    {
+        sched_class->enqueue(rq, proc);
     }
+}
+
+static inline void
+sched_class_dequeue(struct proc_struct *proc)
+{
+    sched_class->dequeue(rq, proc);
+}
+
+static inline struct proc_struct *
+sched_class_pick_next(void)
+{
+    return sched_class->pick_next(rq);
+}
+
+void sched_class_proc_tick(struct proc_struct *proc)
+{
+    if (proc != idleproc)
+    {
+        sched_class->proc_tick(rq, proc);
+    }
+    else
+    {
+        proc->need_resched = 1;
+    }
+}
+
+static struct run_queue __rq;
+
+void sched_init(void)
+{
+    list_init(&timer_list);
+
+    sched_class = &default_sched_class;
+
+    rq = &__rq;
+    rq->max_time_slice = MAX_TIME_SLICE;
+    sched_class->init(rq);
+
+    cprintf("sched class: %s\n", sched_class->name);
 }
 
 void wakeup_proc(struct proc_struct *proc)
@@ -24,6 +71,10 @@ void wakeup_proc(struct proc_struct *proc)
         {
             proc->state = PROC_RUNNABLE;
             proc->wait_state = 0;
+            if (proc != current)
+            {
+                sched_class_enqueue(proc);
+            }
         }
         else
         {
@@ -34,27 +85,3 @@ void wakeup_proc(struct proc_struct *proc)
 }
 
 //lab4 请补充你在lab4中的代码
-void schedule(void)
-{
-    bool intr_flag;
-    local_intr_save(intr_flag);
-    current->need_resched = 0;
-
-    struct proc_struct *next = idleproc;
-    list_entry_t *start = current == idleproc ? &proc_list : &current->list_link;
-    list_entry_t *entry = start;
-    do {
-        entry = list_next(entry);
-        if (entry == &proc_list) continue;
-        struct proc_struct *proc = le2proc(entry, list_link);
-        if (proc->state == PROC_RUNNABLE) {
-            next = proc;
-            break;
-        }
-    } while (entry != start);
-
-    ticks_left = ROUND_ROBIN_TICKS;
-    next->runs++;
-    proc_run(next);
-    local_intr_restore(intr_flag);
-}

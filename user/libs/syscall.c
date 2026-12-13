@@ -1,92 +1,88 @@
 #include <defs.h>
 #include <unistd.h>
+#include <stdarg.h>
 #include <syscall.h>
 
-/*
- * 本实验的系统调用约定：
- *
- * a0：系统调用编号，同时保存返回值
- * a1～a5：最多五个参数
- *
- * 所有参数由调用者明确提供，未使用的参数填 0。
- */
+#define MAX_ARGS            5
+
 static inline int
-syscall5(uint64_t num,
-         uint64_t arg1,
-         uint64_t arg2,
-         uint64_t arg3,
-         uint64_t arg4,
-         uint64_t arg5)
-{
-    register uint64_t a0 asm("a0") = num;
-    register uint64_t a1 asm("a1") = arg1;
-    register uint64_t a2 asm("a2") = arg2;
-    register uint64_t a3 asm("a3") = arg3;
-    register uint64_t a4 asm("a4") = arg4;
-    register uint64_t a5 asm("a5") = arg5;
-
-    /*
-     * 系统调用入口保存用户寄存器，并将返回值放入 a0。
-     * memory 表示编译器不能随意将内存访问跨越 ecall 重排。
-     */
+syscall(int64_t num, ...) {
+    va_list ap;
+    va_start(ap, num);
+    uint64_t a[MAX_ARGS];
+    int i, ret;
+    for (i = 0; i < MAX_ARGS; i ++) {
+        a[i] = va_arg(ap, uint64_t);
+    }
+    va_end(ap);
     asm volatile (
-        "ecall"
-        : "+r" (a0)
-        : "r" (a1), "r" (a2), "r" (a3),
-          "r" (a4), "r" (a5)
+        "lw a0, %1\n"
+        "lw a1, %2\n"
+        "lw a2, %3\n"
+        "lw a3, %4\n"
+        "lw a4, %5\n"
+        "lw a5, %6\n"
+        "ecall\n"
+        "sw a0, %0"
+        : "=m" (ret)
+        : "m" (num),
+          "m" (a[0]),
+          "m" (a[1]),
+          "m" (a[2]),
+          "m" (a[3]),
+          "m" (a[4])
         : "memory"
-    );
-
-    return (int)a0;
+      );
+    return ret;
 }
 
 int
-sys_exit(int64_t error_code)
-{
-    return syscall5(SYS_exit, (uint64_t)error_code, 0, 0, 0, 0);
+sys_exit(int64_t error_code) {
+    return syscall(SYS_exit, error_code);
 }
 
 int
-sys_fork(void)
-{
-    return syscall5(SYS_fork, 0, 0, 0, 0, 0);
+sys_fork(void) {
+    return syscall(SYS_fork);
 }
 
 int
-sys_wait(int64_t pid, int *store)
-{
-    return syscall5(SYS_wait,
-                    (uint64_t)pid,
-                    (uint64_t)(uintptr_t)store,
-                    0, 0, 0);
+sys_wait(int64_t pid, int *store) {
+    return syscall(SYS_wait, pid, store);
 }
 
 int
-sys_yield(void)
-{
-    return syscall5(SYS_yield, 0, 0, 0, 0, 0);
+sys_yield(void) {
+    return syscall(SYS_yield);
 }
 
 int
-sys_kill(int64_t pid)
-{
-    return syscall5(SYS_kill, (uint64_t)pid, 0, 0, 0, 0);
+sys_kill(int64_t pid) {
+    return syscall(SYS_kill, pid);
 }
 
 int
-sys_getpid(void)
-{
-    return syscall5(SYS_getpid, 0, 0, 0, 0, 0);
+sys_getpid(void) {
+    return syscall(SYS_getpid);
 }
 
 int
-sys_putc(int64_t c)
-{
-    return syscall5(SYS_putc, (uint64_t)c, 0, 0, 0, 0);
+sys_putc(int64_t c) {
+    return syscall(SYS_putc, c);
 }
 
 int
-sys_pgdir(void)
+sys_pgdir(void) {
+    return syscall(SYS_pgdir);
+}
+
+int
+sys_gettime(void) {
+    return syscall(SYS_gettime);
+}
+
+void
+sys_lab6_set_priority(uint64_t priority)
 {
-    return syscall5(SYS_pgdir, 0, 0, 0, 0, 0);
+    syscall(SYS_lab6_set_priority, priority);
 }
