@@ -1,0 +1,102 @@
+COMMAND: qemu-system-riscv64 -machine virt -nographic -bios default -device loader,file=bin/ucore.img,addr=0x80200000
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004a (virtual)
+  etext  0xc0206f18 (virtual)
+  edata  0xc02d1f68 (virtual)
+  end    0xc03165e8 (virtual)
+Kernel executable memory footprint: 1114KB
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+memory management: default_pmm_manager
+PMM: DRAM [0x80000000, 0x88000000), managed end 0x88000000
+PMM: 32768 descriptors, sizeof(Page)=64, free=[0x80517000, 0x88000000), 31465 pages
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+sched class: RR_scheduler
+++ setup timer interrupts
+FIFO TEST: order, reuse, ownership, empty and non-preemptive tick PASS
+BENCH_CONFIG version=1 scenario=2 jobs=3 unit_iterations=20000000 timebase_hz=10000000 checkpoint=4096
+BENCH_JOB id=0 pid=2 estimate=12 release_tick=0 ready=324465 first=325938 finish=5067962 waiting=1181624 selections=8 resched_requests=7 timer_ticks=35 checksum=7389834383765109761
+BENCH_JOB id=1 pid=3 estimate=1 release_tick=2 ready=527794 first=834741 finish=1124253 waiting=306519 selections=1 resched_requests=0 timer_ticks=2 checksum=7662709483399116033
+BENCH_JOB id=2 pid=4 estimate=3 release_tick=4 ready=730105 first=1125362 finish=2519597 waiting=901675 selections=2 resched_requests=1 timer_ticks=9 checksum=7650396680149032705
+BENCH_EVENT seq=0 at=324734 kind=1 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=1 at=325024 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=2 at=325462 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=3 at=325663 kind=4 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=4 at=326060 kind=6 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=5 at=527862 kind=1 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=6 at=527914 kind=2 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=7 at=730163 kind=1 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=8 at=730209 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=9 at=834132 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=10 at=834358 kind=3 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=11 at=834670 kind=4 a=2 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=12 at=834784 kind=6 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=13 at=1124421 kind=5 a=1 b=3 state=2 slice=0 requested=1
+BENCH_EVENT seq=14 at=1125240 kind=3 a=2 b=4 state=3 slice=3 requested=0
+BENCH_EVENT seq=15 at=1125291 kind=4 a=3 b=4 state=3 slice=3 requested=0
+BENCH_EVENT seq=16 at=1125400 kind=6 a=2 b=4 state=3 slice=3 requested=0
+BENCH_EVENT seq=17 at=1543784 kind=2 a=2 b=4 state=2 slice=0 requested=1
+BENCH_EVENT seq=18 at=1543898 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=19 at=1543949 kind=4 a=4 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=20 at=2049673 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=21 at=2049751 kind=4 a=2 b=1 state=2 slice=0 requested=1
+BENCH_EVENT seq=22 at=2050353 kind=3 a=2 b=4 state=1 slice=5 requested=0
+BENCH_EVENT seq=23 at=2050394 kind=4 a=1 b=4 state=1 slice=5 requested=0
+BENCH_EVENT seq=24 at=2519685 kind=5 a=2 b=4 state=1 slice=5 requested=0
+BENCH_EVENT seq=25 at=2519857 kind=3 a=0 b=2 state=3 slice=1 requested=0
+BENCH_EVENT seq=26 at=2519906 kind=4 a=4 b=2 state=3 slice=1 requested=0
+BENCH_EVENT seq=27 at=2967546 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=28 at=2967628 kind=4 a=2 b=1 state=2 slice=0 requested=1
+BENCH_EVENT seq=29 at=2967779 kind=3 a=0 b=2 state=1 slice=5 requested=0
+BENCH_EVENT seq=30 at=2967821 kind=4 a=1 b=2 state=1 slice=5 requested=0
+BENCH_EVENT seq=31 at=3476574 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=32 at=3476681 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=33 at=3984558 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=34 at=3984673 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=35 at=4493492 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=36 at=4493607 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=37 at=5005329 kind=2 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=38 at=5005446 kind=3 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=39 at=5068024 kind=5 a=0 b=2 state=2 slice=0 requested=1
+BENCH_EVENT seq=40 at=5068136 kind=4 a=2 b=1 state=3 slice=5 requested=0
+BENCH_RESULT switches=10 task_switches=4 free_before=31462 free_after=31462
+BENCH_DONE
+qemu-system-riscv64: terminating on signal 15 from pid 294 (python3)
+
+STOP: observed completion marker; host terminated QEMU
+QEMU EXIT: 0

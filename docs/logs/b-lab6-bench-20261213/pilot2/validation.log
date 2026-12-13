@@ -1,0 +1,6 @@
+PASS rr/equal/1 response=50.519ms turnaround=316.100ms switches=10
+PASS rr/long_first/1 response=42.749ms turnaround=241.640ms switches=10
+PASS rr/staggered/1 response=22.691ms turnaround=221.746ms switches=10
+PASS fifo/equal/1 response=109.885ms turnaround=219.082ms switches=4
+PASS fifo/long_first/1 response=230.095ms turnaround=377.085ms switches=4
+PASS fifo/staggered/1 response=211.766ms turnaround=359.961ms switches=4

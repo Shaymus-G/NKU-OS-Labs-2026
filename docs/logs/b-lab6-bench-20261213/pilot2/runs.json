@@ -1,0 +1,122 @@
+[
+  {
+    "policy": "rr",
+    "scenario": "equal",
+    "run": 1,
+    "response_ms": 50.51926666666667,
+    "turnaround_ms": 316.0999666666667,
+    "waiting_ms": 209.21756666666667,
+    "switches": 10,
+    "task_switches": 8,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "long_first",
+    "run": 1,
+    "response_ms": 42.74886666666667,
+    "turnaround_ms": 241.6403666666667,
+    "waiting_ms": 96.51653333333334,
+    "switches": 10,
+    "task_switches": 4,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "staggered",
+    "run": 1,
+    "response_ms": 22.69146666666667,
+    "turnaround_ms": 221.74643333333336,
+    "waiting_ms": 75.9332,
+    "switches": 10,
+    "task_switches": 4,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "equal",
+    "run": 1,
+    "response_ms": 109.88480000000001,
+    "turnaround_ms": 219.08186666666668,
+    "waiting_ms": 109.88480000000001,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "long_first",
+    "run": 1,
+    "response_ms": 230.09490000000002,
+    "turnaround_ms": 377.08540000000005,
+    "waiting_ms": 230.09490000000002,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "staggered",
+    "run": 1,
+    "response_ms": 211.76590000000002,
+    "turnaround_ms": 359.96143333333333,
+    "waiting_ms": 211.76590000000002,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  }
+]

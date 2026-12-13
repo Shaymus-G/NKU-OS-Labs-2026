@@ -1,0 +1,362 @@
+[
+  {
+    "policy": "rr",
+    "scenario": "equal",
+    "run": 1,
+    "response_ms": 51.173633333333335,
+    "turnaround_ms": 342.30553333333336,
+    "waiting_ms": 223.21186666666668,
+    "switches": 10,
+    "task_switches": 8,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "equal",
+    "run": 2,
+    "response_ms": 51.13496666666667,
+    "turnaround_ms": 343.69873333333334,
+    "waiting_ms": 222.98293333333334,
+    "switches": 10,
+    "task_switches": 8,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "equal",
+    "run": 3,
+    "response_ms": 51.24246666666667,
+    "turnaround_ms": 338.78703333333334,
+    "waiting_ms": 220.39073333333334,
+    "switches": 10,
+    "task_switches": 8,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "long_first",
+    "run": 1,
+    "response_ms": 43.850833333333334,
+    "turnaround_ms": 257.94956666666667,
+    "waiting_ms": 100.45400000000001,
+    "switches": 10,
+    "task_switches": 4,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "long_first",
+    "run": 2,
+    "response_ms": 43.502900000000004,
+    "turnaround_ms": 256.28086666666667,
+    "waiting_ms": 99.70636666666667,
+    "switches": 10,
+    "task_switches": 4,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "long_first",
+    "run": 3,
+    "response_ms": 43.5358,
+    "turnaround_ms": 253.91873333333334,
+    "waiting_ms": 98.8785,
+    "switches": 10,
+    "task_switches": 4,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "staggered",
+    "run": 1,
+    "response_ms": 23.516433333333335,
+    "turnaround_ms": 237.64313333333334,
+    "waiting_ms": 79.97963333333334,
+    "switches": 10,
+    "task_switches": 4,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "staggered",
+    "run": 2,
+    "response_ms": 23.4559,
+    "turnaround_ms": 237.6482666666667,
+    "waiting_ms": 79.6606,
+    "switches": 10,
+    "task_switches": 4,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "policy": "rr",
+    "scenario": "staggered",
+    "run": 3,
+    "response_ms": 23.463,
+    "turnaround_ms": 238.76296666666667,
+    "waiting_ms": 80.5776,
+    "switches": 10,
+    "task_switches": 4,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      1,
+      2,
+      0
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "equal",
+    "run": 1,
+    "response_ms": 115.96140000000001,
+    "turnaround_ms": 232.73513333333335,
+    "waiting_ms": 115.92626666666668,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "equal",
+    "run": 2,
+    "response_ms": 119.45233333333333,
+    "turnaround_ms": 237.43606666666668,
+    "waiting_ms": 119.41553333333334,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "equal",
+    "run": 3,
+    "response_ms": 119.36813333333335,
+    "turnaround_ms": 238.31813333333335,
+    "waiting_ms": 119.33123333333334,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "long_first",
+    "run": 1,
+    "response_ms": 241.25386666666668,
+    "turnaround_ms": 395.4501,
+    "waiting_ms": 241.22003333333333,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "long_first",
+    "run": 2,
+    "response_ms": 247.08083333333335,
+    "turnaround_ms": 404.2603666666667,
+    "waiting_ms": 247.04643333333334,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "long_first",
+    "run": 3,
+    "response_ms": 244.59356666666667,
+    "turnaround_ms": 401.0478,
+    "waiting_ms": 244.49373333333335,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "staggered",
+    "run": 1,
+    "response_ms": 223.54743333333334,
+    "turnaround_ms": 378.84333333333336,
+    "waiting_ms": 223.5057666666667,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "staggered",
+    "run": 2,
+    "response_ms": 228.42613333333335,
+    "turnaround_ms": 386.50523333333336,
+    "waiting_ms": 228.38793333333334,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "policy": "fifo",
+    "scenario": "staggered",
+    "run": 3,
+    "response_ms": 227.0863666666667,
+    "turnaround_ms": 384.89753333333334,
+    "waiting_ms": 227.05083333333334,
+    "switches": 4,
+    "task_switches": 2,
+    "first_order": [
+      0,
+      1,
+      2
+    ],
+    "finish_order": [
+      0,
+      1,
+      2
+    ]
+  }
+]

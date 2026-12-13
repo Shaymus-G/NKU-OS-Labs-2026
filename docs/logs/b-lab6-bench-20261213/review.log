@@ -1,0 +1,8 @@
+PASS: final measurement definition: 18 QEMU runs, 54 job records.
+PASS: FIFO hello/exit/yield/forktest ordinary-user regressions (4 runs).
+PASS: clean production build and uninstrumented default RR hello.
+PASS: current FIFO/benchmark source SHA-256 matches final-entry manifest.
+PASS: prior RR/syscall implementation hashes unchanged.
+PASS: A production core and teacher tests unchanged from HEAD.
+PASS: local document links, code fences and Python syntax.
+Stride/SJF, four-policy comparison and full make grade remain pending C integration.

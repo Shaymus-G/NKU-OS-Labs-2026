@@ -1,0 +1,22 @@
+PASS rr/equal/1 response=50.810ms turnaround=347.502ms switches=10
+PASS rr/equal/2 response=51.033ms turnaround=337.840ms switches=10
+PASS rr/equal/3 response=50.704ms turnaround=331.782ms switches=10
+PASS rr/long_first/1 response=43.775ms turnaround=258.067ms switches=10
+PASS rr/long_first/2 response=43.972ms turnaround=257.422ms switches=10
+PASS rr/long_first/3 response=44.432ms turnaround=254.512ms switches=10
+PASS rr/staggered/1 response=23.269ms turnaround=231.639ms switches=10
+PASS rr/staggered/2 response=23.309ms turnaround=237.593ms switches=10
+PASS rr/staggered/3 response=23.475ms turnaround=243.320ms switches=10
+PASS fifo/smoke/hello
+PASS fifo/smoke/exit
+PASS fifo/smoke/yield
+PASS fifo/smoke/forktest
+PASS fifo/equal/1 response=117.053ms turnaround=234.256ms switches=4
+PASS fifo/equal/2 response=116.230ms turnaround=231.613ms switches=4
+PASS fifo/equal/3 response=117.525ms turnaround=233.681ms switches=4
+PASS fifo/long_first/1 response=244.331ms turnaround=399.437ms switches=4
+PASS fifo/long_first/2 response=245.685ms turnaround=402.715ms switches=4
+PASS fifo/long_first/3 response=244.879ms turnaround=402.600ms switches=4
+PASS fifo/staggered/1 response=221.514ms turnaround=375.929ms switches=4
+PASS fifo/staggered/2 response=221.333ms turnaround=376.135ms switches=4
+PASS fifo/staggered/3 response=206.016ms turnaround=349.961ms switches=4
