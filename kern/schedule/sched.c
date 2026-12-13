@@ -56,14 +56,15 @@ void sched_init(void)
      defined(LAB6_SCHED_FIFO) + defined(LAB6_SCHED_SJF)) > 1
 #error "Select at most one Lab6 scheduling policy"
 #endif
-#if defined(LAB6_SCHED_STRIDE)
-    sched_class = &stride_sched_class;
+#if defined(LAB6_SCHED_RR)
+    sched_class = &default_sched_class;
 #elif defined(LAB6_SCHED_FIFO)
     sched_class = &fifo_sched_class;
 #elif defined(LAB6_SCHED_SJF)
     sched_class = &sjf_sched_class;
 #else
-    sched_class = &default_sched_class;
+    /* Lab6 final configuration: explicit STRIDE or no selection. */
+    sched_class = &stride_sched_class;
 #endif
 
     rq = &__rq;
