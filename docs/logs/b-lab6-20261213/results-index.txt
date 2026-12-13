@@ -1,0 +1,19 @@
+Actual results collected in two runs, 2026-12-13.
+
+rr/hello: PASS
+rr/exit: PASS
+rr/yield: PASS
+rr/forktest: PASS
+rr/forktree: PASS
+rr/spin: PASS
+rr/waitkill: PASS
+rr/pgdir: PASS
+rr/testbss: PASS
+rr/priority: PASS
+rr/b_interfaces: PASS
+rr/c_lifecycle: PASS
+
+The first b_interfaces observer assertion failed after the guest checks.
+See rr-suite/b_interfaces-qemu.log and docs/parts/b-round-robin.md.
+The corrected observer and COW checks passed in rr-special.
+Full make grade NOT RUN: real Stride implementation pending.

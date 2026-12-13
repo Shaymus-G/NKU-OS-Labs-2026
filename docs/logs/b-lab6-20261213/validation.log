@@ -1,0 +1,4 @@
+PASS: 12 result entries.
+PASS: tested implementation hashes match current files and both manifests.
+PASS: teacher tests and A core files unchanged from HEAD.
+PASS: Python syntax and local document links.
