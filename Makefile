@@ -1,4 +1,4 @@
-PROJ	:= lab6
+PROJ	:= lab7
 EMPTY	:=
 SPACE	:= $(EMPTY) $(EMPTY)
 SLASH	:= /
@@ -261,7 +261,7 @@ TOUCH_FILES		:= kern/process/proc.c
 
 MAKEOPTS		:= --quiet --no-print-directory
 
-GRADE_TMP	:= /tmp/lab6_grade
+GRADE_TMP		:= /tmp/lab7_grade
 
 grade:
 	$(V)$(MAKE) $(MAKEOPTS) clean

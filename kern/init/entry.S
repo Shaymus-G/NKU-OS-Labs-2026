@@ -62,9 +62,9 @@ boot_page_table_sv39:
     # 设置最后一个页表项，PPN=0x80000，标志位 VRWXAD 均为 1
     .quad (0x80000 << 10) | 0xcf # VRWXAD
 
+    .global boot_hartid
 boot_hartid:
     .quad 0
     .global boot_dtb
 boot_dtb:
     .quad 0
-    .global boot_hartid

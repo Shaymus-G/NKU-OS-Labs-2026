@@ -62,17 +62,19 @@ struct proc_struct
     struct run_queue *rq;                   // running queue contains Process
     list_entry_t run_link;                  // the entry linked in run queue
     int time_slice;                         // time slice for occupying the CPU
-    skew_heap_entry_t lab6_run_pool;        // For lab6 only: the entry in the run pool
-    uint64_t vruntime, exec_start;  // CFS normalized service and last rdtime sample
-    uint64_t ready_tick;            // start of this wait in the HRRN ready queue
-    uint32_t lab6_stride;                   // For lab6 only: the current stride of the process
-    uint32_t lab6_priority;                 // For lab6 only: the priority of process, set by lab6_set_priority(uint32_t)
+    skew_heap_entry_t lab6_run_pool;        // FOR LAB6 ONLY: the entry in the run pool
+    uint32_t lab6_stride;                   // FOR LAB6 ONLY: the current stride of the process
+    uint32_t lab6_priority;                 // FOR LAB6 ONLY: the priority of process, set by lab6_set_priority(uint32_t)
 };
 
 #define PF_EXITING 0x00000001 // getting shutdown
 
 #define WT_CHILD (0x00000001 | WT_INTERRUPTED)
 #define WT_INTERRUPTED 0x80000000 // the wait state could be interrupted
+
+#define WT_CHILD (0x00000001 | WT_INTERRUPTED) // wait child process
+#define WT_KSEM 0x00000100                     // wait kernel semaphore
+#define WT_TIMER (0x00000002 | WT_INTERRUPTED) // wait timer
 
 #define le2proc(le, member) \
     to_struct((le), struct proc_struct, member)
@@ -87,7 +89,7 @@ char *set_proc_name(struct proc_struct *proc, const char *name);
 char *get_proc_name(struct proc_struct *proc);
 void cpu_idle(void) __attribute__((noreturn));
 
-// For lab6, set the process's priority (bigger value will get more CPU time)
+// FOR LAB6, set the process's priority (bigger value will get more CPU time)
 void lab6_set_priority(uint32_t priority);
 
 struct proc_struct *find_proc(int pid);
@@ -97,4 +99,5 @@ int do_yield(void);
 int do_execve(const char *name, size_t len, unsigned char *binary, size_t size);
 int do_wait(int pid, int *code_store);
 int do_kill(int pid);
+int do_sleep(unsigned int time);
 #endif /* !__KERN_PROCESS_PROC_H__ */
