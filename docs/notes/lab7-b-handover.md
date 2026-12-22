@@ -6,7 +6,7 @@
 
 基线 `703553838e732e0121b893e53c0df2376bdb8780`，包含 A 的实现 `02e5d2d`。B 已完成 `monitor.c` 的 `cond_wait/cond_signal`、`monitor.h` 保护宏修正及接口注释；`lab7 function1` 已填 `2412559`。
 
-**本轮没有 Git 提交或推送，尚无 B 提交 SHA。** 当前交付是本地工作树及证据中的 `source.patch`、输入哈希。C 在另一台机器不能仅拉取当前远端获得 B 实现；发布交接时应补入实际 B 提交号，C 再用 `git merge-base --is-ancestor <B_SHA> HEAD` 核对。不要把上述基线 SHA 当作 B 的实现提交。
+**B 实现与独立验证证据提交：`8aabf4b0b46d9b7a5225e34c9d58c13de7b90445`。** 本交接的发布更新在后续文档提交中。C 拉取共享 `lab7` 分支后，使用 `git merge-base --is-ancestor 8aabf4b0b46d9b7a5225e34c9d58c13de7b90445 HEAD` 核对已包含 B 实现；退出码应为 0。上述 `7035538` 仅为实现前基线。验证时的未提交补丁与输入哈希作为历史证据保留，不能把日志中的旧工作树状态当作发布后的状态。
 
 ## C 必须遵守的接口
 
