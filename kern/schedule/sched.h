@@ -60,6 +60,8 @@ struct run_queue {
     int max_time_slice;
     // For LAB6 ONLY
     skew_heap_entry_t *lab6_run_pool;
+    uint32_t stride_floor;
+    bool stride_started;
 };
 
 void sched_init(void);

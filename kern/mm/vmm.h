@@ -56,6 +56,7 @@ int do_pgfault(struct mm_struct *mm, uint_t error_code, uintptr_t addr);
 
 int mm_unmap(struct mm_struct *mm, uintptr_t addr, size_t len);
 int dup_mmap(struct mm_struct *to, struct mm_struct *from);
+int resolve_cow_write(struct mm_struct *mm, uintptr_t addr);
 void exit_mmap(struct mm_struct *mm);
 uintptr_t get_unmapped_area(struct mm_struct *mm, size_t len);
 int mm_brk(struct mm_struct *mm, uintptr_t addr, size_t len);
@@ -111,8 +112,8 @@ unlock_mm(struct mm_struct *mm)
 {
     if (mm != NULL)
     {
-        up(&(mm->mm_sem));
         mm->locked_by = 0;
+        up(&(mm->mm_sem));
     }
 }
 

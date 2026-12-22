@@ -46,7 +46,11 @@ void
 sched_init(void) {
     list_init(&timer_list);
 
+#ifdef LAB7_SCHED_STRIDE
+    sched_class = &stride_sched_class;
+#else
     sched_class = &default_sched_class;
+#endif
 
     rq = &__rq;
     rq->max_time_slice = MAX_TIME_SLICE;
@@ -76,6 +80,29 @@ wakeup_proc(struct proc_struct *proc) {
 }
 
 // LAB4:填写你在lab4中实现的代码
+void schedule(void)
+{
+    bool intr_flag;
+    local_intr_save(intr_flag);
+
+    current->need_resched = 0;
+    if (current->state == PROC_RUNNABLE) {
+        sched_class_enqueue(current);
+    }
+
+    struct proc_struct *next = sched_class_pick_next();
+    if (next != NULL) {
+        sched_class_dequeue(next);
+    } else {
+        next = idleproc;
+    }
+
+    next->runs++;
+    if (next != current) {
+        proc_run(next);
+    }
+    local_intr_restore(intr_flag);
+}
 
 // add timer to timer_list
 void
@@ -134,13 +161,10 @@ run_timer_list(void) {
             while (timer->expires == 0) {
                 le = list_next(le);
                 struct proc_struct *proc = timer->proc;
-                if (proc->wait_state != 0) {
-                    assert(proc->wait_state & WT_INTERRUPTED);
+                // A killed timer sleeper can already be runnable.
+                if (proc->state == PROC_SLEEPING && proc->wait_state == WT_TIMER) {
+                    wakeup_proc(proc);
                 }
-                else {
-                    warn("process %d's wait_state == 0.\n", proc->pid);
-                }
-                wakeup_proc(proc);
                 del_timer(timer);
                 if (le == &timer_list) {
                     break;
