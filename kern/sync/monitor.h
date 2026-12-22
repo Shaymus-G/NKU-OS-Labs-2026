@@ -1,5 +1,5 @@
 #ifndef __KERN_SYNC_MONITOR_CONDVAR_H__
-#define __KERN_SYNC_MOINTOR_CONDVAR_H__
+#define __KERN_SYNC_MONITOR_CONDVAR_H__
 
 #include <sem.h>
 /* In [OS CONCEPT] 7.7 section, the accurate define and approximate implementation of MONITOR was introduced.
@@ -83,10 +83,11 @@ typedef struct monitor{
 void     monitor_init (monitor_t *cvp, size_t num_cv);
 // Free variables in monitor.
 void     monitor_free (monitor_t *cvp, size_t num_cv);
-// Unlock one of threads waiting on the condition variable.
+// Caller owns the monitor. Hand ownership to one waiter, then wait on next
+// until ownership is returned. With no waiters, leave all state unchanged.
 void     cond_signal (condvar_t *cvp);
-// Suspend calling thread on a condition variable waiting for condition atomically unlock mutex in monitor,
-// and suspends calling thread on conditional variable after waking up locks mutex.
+// Caller owns the monitor. Release ownership and wait on this condition.
+// Return owning the monitor through Hoare handoff, without down(mutex) again.
 void     cond_wait (condvar_t *cvp);
      
 #endif /* !__KERN_SYNC_MONITOR_CONDVAR_H__ */

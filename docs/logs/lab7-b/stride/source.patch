@@ -1,0 +1,64 @@
+diff --git a/kern/sync/monitor.c b/kern/sync/monitor.c
+index 80e295e..bda86ea 100644
+--- a/kern/sync/monitor.c
++++ b/kern/sync/monitor.c
+@@ -28,4 +28,32 @@ monitor_free (monitor_t * mtp, size_t num_cv) {
+     kfree(mtp->cv);
+ }
+ 
+-//lab7 function1 YOUR CODE
++//lab7 function1 2412559
++void
++cond_wait(condvar_t *cvp) {
++    monitor_t *mtp = cvp->owner;
++
++    // Register before releasing ownership so a signal cannot be lost.
++    cvp->count++;
++    if (mtp->next_count > 0) {
++        up(&mtp->next);
++    } else {
++        up(&mtp->mutex);
++    }
++    down(&cvp->sem);
++    // The signaler handed us the monitor; do not acquire mutex again.
++    cvp->count--;
++}
++
++void
++cond_signal(condvar_t *cvp) {
++    monitor_t *mtp = cvp->owner;
++
++    // Empty signals are discarded, rather than saved as semaphore permits.
++    if (cvp->count > 0) {
++        mtp->next_count++;
++        up(&cvp->sem);
++        down(&mtp->next);
++        mtp->next_count--;
++    }
++}
+diff --git a/kern/sync/monitor.h b/kern/sync/monitor.h
+index bcc106d..cf0f5ff 100644
+--- a/kern/sync/monitor.h
++++ b/kern/sync/monitor.h
+@@ -1,5 +1,5 @@
+ #ifndef __KERN_SYNC_MONITOR_CONDVAR_H__
+-#define __KERN_SYNC_MOINTOR_CONDVAR_H__
++#define __KERN_SYNC_MONITOR_CONDVAR_H__
+ 
+ #include <sem.h>
+ /* In [OS CONCEPT] 7.7 section, the accurate define and approximate implementation of MONITOR was introduced.
+@@ -83,10 +83,11 @@ typedef struct monitor{
+ void     monitor_init (monitor_t *cvp, size_t num_cv);
+ // Free variables in monitor.
+ void     monitor_free (monitor_t *cvp, size_t num_cv);
+-// Unlock one of threads waiting on the condition variable.
++// Caller owns the monitor. Hand ownership to one waiter, then wait on next
++// until ownership is returned. With no waiters, leave all state unchanged.
+ void     cond_signal (condvar_t *cvp);
+-// Suspend calling thread on a condition variable waiting for condition atomically unlock mutex in monitor,
+-// and suspends calling thread on conditional variable after waking up locks mutex.
++// Caller owns the monitor. Release ownership and wait on this condition.
++// Return owning the monitor through Hoare handoff, without down(mutex) again.
+ void     cond_wait (condvar_t *cvp);
+      
+ #endif /* !__KERN_SYNC_MONITOR_CONDVAR_H__ */

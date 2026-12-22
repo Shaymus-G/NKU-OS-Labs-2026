@@ -1,0 +1,6 @@
+# Preserve raw evidence bytes, including whitespace from the teacher skeleton.
+*.patch -text -whitespace
+teacher-subset.c -text -whitespace
+*.log -text whitespace=cr-at-eol
+*.json -text whitespace=cr-at-eol
+*.txt -text whitespace=cr-at-eol

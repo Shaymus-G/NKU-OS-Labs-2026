@@ -1,0 +1,45 @@
+$ git diff --check
+exit=0
+
+$ git diff --cached --check
+exit=0
+
+$ git diff --exit-code -- kern/sync/check_sync.c kern/sync/sem.c kern/sync/wait.c tools/test_lab7.c tools/test_lab7.h tools/inject.py tools/grade.sh Makefile
+exit=0
+
+$ git status --short --untracked-files=all
+exit=0
+ M kern/sync/monitor.c
+ M kern/sync/monitor.h
+?? docs/logs/lab7-b/README.md
+?? docs/logs/lab7-b/rr/base-commit.txt
+?? docs/logs/lab7-b/rr/build.log
+?? docs/logs/lab7-b/rr/environment.txt
+?? docs/logs/lab7-b/rr/isolation.patch
+?? docs/logs/lab7-b/rr/monitor-object.log
+?? docs/logs/lab7-b/rr/qemu.log
+?? docs/logs/lab7-b/rr/source-status.txt
+?? docs/logs/lab7-b/rr/source.patch
+?? docs/logs/lab7-b/rr/summary.json
+?? docs/logs/lab7-b/rr/teacher-subset.c
+?? docs/logs/lab7-b/stride/base-commit.txt
+?? docs/logs/lab7-b/stride/build.log
+?? docs/logs/lab7-b/stride/environment.txt
+?? docs/logs/lab7-b/stride/isolation.patch
+?? docs/logs/lab7-b/stride/monitor-object.log
+?? docs/logs/lab7-b/stride/qemu.log
+?? docs/logs/lab7-b/stride/source-status.txt
+?? docs/logs/lab7-b/stride/source.patch
+?? docs/logs/lab7-b/stride/summary.json
+?? docs/logs/lab7-b/stride/teacher-subset.c
+?? docs/notes/lab7-b-handover.md
+?? docs/parts/lab7-b-condvar.md
+?? docs/prompts/lab7-b-condvar.md
+?? tools/lab7_b/check_sync_b.c
+?? tools/lab7_b/verify.py
+
+Python ast.parse: PASS
+
+rr: PASS; all input hashes match current implementation/test harness
+
+stride: PASS; all input hashes match current implementation/test harness

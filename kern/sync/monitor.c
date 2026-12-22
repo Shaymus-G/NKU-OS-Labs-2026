@@ -28,4 +28,32 @@ monitor_free (monitor_t * mtp, size_t num_cv) {
     kfree(mtp->cv);
 }
 
-//lab7 function1 YOUR CODE
+//lab7 function1 2412559
+void
+cond_wait(condvar_t *cvp) {
+    monitor_t *mtp = cvp->owner;
+
+    // Register before releasing ownership so a signal cannot be lost.
+    cvp->count++;
+    if (mtp->next_count > 0) {
+        up(&mtp->next);
+    } else {
+        up(&mtp->mutex);
+    }
+    down(&cvp->sem);
+    // The signaler handed us the monitor; do not acquire mutex again.
+    cvp->count--;
+}
+
+void
+cond_signal(condvar_t *cvp) {
+    monitor_t *mtp = cvp->owner;
+
+    // Empty signals are discarded, rather than saved as semaphore permits.
+    if (cvp->count > 0) {
+        mtp->next_count++;
+        up(&cvp->sem);
+        down(&mtp->next);
+        mtp->next_count--;
+    }
+}
