@@ -1,0 +1,99 @@
+PATH=/home/swx/NKU-OS-Labs-2026/tools/lab7_c/console:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/usr/lib/wsl/lib:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/native/powershell:/mnt/c/Users/shangwenxuan/.codex/tmp/arg0-windows/codex-arg0uHdv8O:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/native/powershell:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/native/libheif/libheif/bin:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/native/jxrlib/jxrlib/bin:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/native/poppler/Library/bin:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/native/tectonic:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/bin/override:/mnt/d/anaconda:/mnt/d/anaconda/Library/mingw-w64/bin:/mnt/d/anaconda/Library/usr/bin:/mnt/d/anaconda/Library/bin:/mnt/d/anaconda/Scripts:/mnt/d/anaconda/bin:/mnt/c/Program Files/Eclipse Adoptium/jdk-21.0.11.10-hotspot/bin:/mnt/e/VMWare/bin:/mnt/c/Python314/Scripts:/mnt/c/Python314:/mnt/c/Program Files/NVIDIA GPU Computing Toolkit/CUDA:/mnt/c/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v11.8/lib/x64:/mnt/c/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v11.8/bin:/mnt/c/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v11.8/libnvvp:/mnt/d/Anaconda:/mnt/d/Anaconda/Scripts:/mnt/d/Anaconda/Library/bin:/mnt/c/Program Files (x86)/Common Files/Oracle/Java/java8path:/mnt/c/Program Files (x86)/Common Files/Oracle/Java/javapath:/mnt/c/Windows/system32:/mnt/c/Windows:/mnt/c/Windows/System32/Wbem:/mnt/c/Windows/System32/WindowsPowerShell/v1.0:/mnt/c/Windows/System32/OpenSSH:/mnt/c/Program Files (x86)/NVIDIA Corporation/PhysX/Common:/mnt/c/WINDOWS/system32:/mnt/c/WINDOWS:/mnt/c/WINDOWS/System32/Wbem:/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0:/mnt/c/WINDOWS/System32/OpenSSH:/mnt/d/git/Git/cmd:/mnt/d/CMake/bin:/mnt/d/Program Files/CMake/bin:/mnt/d/MinGW/bin:/mnt/c/Program Files/NVIDIA Corporation/Nsight Compute 2022.3.0:/mnt/c/Program Files/Git LFS:/mnt/d/texlive/2025/bin/windows:/mnt/c/ProgramData/chocolatey/bin:/mnt/c/Users/shangwenxuan/AppData/Local/nvm:/mnt/c/nvm4w/nodejs:/mnt/e/browser/exiftool-13.59_64/exiftool-13.59_64:/mnt/c/Program Files/NVIDIA Corporation/NVIDIA App/NvDLISR:/mnt/c/Users/shangwenxuan/AppData/Local/Programs/OpenAI/Codex/bin:/mnt/c/Program Files/MySQL/MySQL Shell 8.0/bin:/mnt/d/anaconda:/mnt/d/anaconda/Library/mingw-w64/bin:/mnt/d/anaconda/Library/usr/bin:/mnt/d/anaconda/Library/bin:/mnt/d/anaconda/Scripts:/mnt/d/anaconda/bin:/mnt/d/anaconda/condabin:/mnt/c/Program Files/NVIDIA Corporation/NVIDIA NvDLISR:/mnt/e/Trae/bin:/mnt/c/Users/shangwenxuan/AppData/Local/Programs/Python/Python313/Scripts:/mnt/c/Users/shangwenxuan/AppData/Local/Programs/Python/Python313:/mnt/c/Users/shangwenxuan/AppData/Local/Programs/Python/Python312/Scripts:/mnt/c/Users/shangwenxuan/AppData/Local/Programs/Python/Python312:/mnt/c/Users/shangwenxuan/AppData/Local/Microsoft/WindowsApps:/mnt/d/vscode/Microsoft VS Code/bin:/mnt/c/Users/shangwenxuan/AppData/Roaming/Python/Python312/Scripts .:/mnt/c/Users/shangwenxuan/AppData/Local/Microsoft/WinGet/Packages/Spicetify.Spicetify_Microsoft.Winget.Source_8wekyb3d8bbwe:/mnt/c/Program Files (x86)/NSIS:/mnt/c/Program Files/MySQL/MySQL Server 8.0/bin:/mnt/c/Users/shangwenxuan/AppData/Local/Programs/Ollama:/mnt/d/vscode/Microsoft VS Code/bin/copilot-shim:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/bin/fallback:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/node/bin:/mnt/c/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt/dependencies/native/git/cmd:/mnt/c/Program Files/WindowsApps/OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0/app/resources make grade
+78b589587f6e91f07687f480ee7a4f2ffb120bbf
+lab7 injection complete
+Building Lab7 tests...
++ cc kern/init/entry.S
++ cc kern/init/init.c
++ cc kern/libs/readline.c
++ cc kern/libs/stdio.c
++ cc kern/debug/kdebug.c
++ cc kern/debug/kmonitor.c
++ cc kern/debug/panic.c
++ cc kern/driver/clock.c
++ cc kern/driver/console.c
++ cc kern/driver/dtb.c
++ cc kern/driver/intr.c
++ cc kern/driver/picirq.c
++ cc kern/trap/trap.c
++ cc kern/trap/trapentry.S
++ cc kern/mm/default_pmm.c
++ cc kern/mm/kmalloc.c
++ cc kern/mm/pmm.c
++ cc kern/mm/vmm.c
++ cc kern/sync/check_extra.c
++ cc kern/sync/check_rcu.c
++ cc kern/sync/check_sync.c
+kern/sync/check_sync.c: In function 'philosopher_using_semaphore':
+kern/sync/check_sync.c:117:7: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+  117 |     i=(int)arg;
+      |       ^
+kern/sync/check_sync.c: In function 'philosopher_using_condvar':
+kern/sync/check_sync.c:183:7: warning: cast from pointer to integer of different size [-Wpointer-to-int-cast]
+  183 |     i=(int)arg;
+      |       ^
+kern/sync/check_sync.c: In function 'check_sync':
+kern/sync/check_sync.c:214:62: warning: cast to pointer from integer of different size [-Wint-to-pointer-cast]
+  214 |         int pid = kernel_thread(philosopher_using_semaphore, (void *)i, 0);
+      |                                                              ^
+kern/sync/check_sync.c:229:60: warning: cast to pointer from integer of different size [-Wint-to-pointer-cast]
+  229 |         int pid = kernel_thread(philosopher_using_condvar, (void *)i, 0);
+      |                                                            ^
++ cc kern/sync/checked_mutex.c
++ cc kern/sync/monitor.c
++ cc kern/sync/rcu.c
++ cc kern/sync/sem.c
++ cc kern/sync/wait.c
++ cc kern/process/entry.S
++ cc kern/process/proc.c
++ cc kern/process/switch.S
++ cc kern/schedule/default_sched.c
++ cc kern/schedule/default_sched_stride.c
++ cc kern/schedule/sched.c
++ cc kern/syscall/syscall.c
++ cc kern/test/test_lab7.c
+kern/test/test_lab7.c: In function 'test_phi_stress':
+kern/test/test_lab7.c:260:57: warning: cast to pointer from integer of different size [-Wint-to-pointer-cast]
+  260 |         pids[i] = kernel_thread(test_phi_stress_thread, (void *)i, 0);
+      |                                                         ^
++ cc libs/hash.c
++ cc libs/printfmt.c
++ cc libs/rand.c
++ cc libs/string.c
++ cc user/badarg.c
++ cc user/libs/initcode.S
++ cc user/libs/panic.c
++ cc user/libs/stdio.c
++ cc user/libs/syscall.c
++ cc user/libs/ulib.c
++ cc user/libs/umain.c
++ cc user/badsegment.c
++ cc user/divzero.c
++ cc user/exit.c
++ cc user/faultread.c
++ cc user/faultreadkernel.c
++ cc user/forktest.c
++ cc user/forktree.c
++ cc user/hello.c
++ cc user/matrix.c
++ cc user/pgdir.c
++ cc user/priority.c
++ cc user/sleep.c
++ cc user/sleepkill.c
++ cc user/softint.c
++ cc user/spin.c
++ cc user/testbss.c
+user/testbss.c: In function 'main':
+user/testbss.c:29:13: warning: array subscript 1049600 is above array bounds of 'uint32_t[1048576]' {aka 'unsigned int[1048576]'} [-Warray-bounds]
+   29 |     bigarray[ARRAYSIZE + 1024] = 0;
+      |     ~~~~~~~~^~~~~~~~~~~~~~~~~~
+user/testbss.c:6:10: note: while referencing 'bigarray'
+    6 | uint32_t bigarray[ARRAYSIZE];
+      |          ^~~~~~~~
++ cc user/waitkill.c
++ cc user/yield.c
++ ld bin/kernel
+Running Lab7 tests...
+  - condition variable: PASS (50/50)
+  - philosopher monitor: PASS (50/50)
+Total Score: 100/100
+make grade exit=0

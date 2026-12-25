@@ -1,0 +1,14 @@
+PASS hello sema=20 condvar=20 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS sleep sema=20 condvar=20 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS sleepkill sema=20 condvar=20 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS forktest sema=20 condvar=20 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS cow sema=20 condvar=20 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS stride-priority sema=20 condvar=20 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS edges sema=160 condvar=160 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS stride-edges sema=160 condvar=160 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS extra sema=20 condvar=20 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS stride-extra sema=20 condvar=20 exits=10 memory=ok host-stop make-qemu-exit=0
+PASS cycle expected diagnostic and K> prompt host-stop make-qemu-exit=-15
+PASS recursive expected diagnostic and K> prompt host-stop make-qemu-exit=-15
+PASS overlap expected diagnostic and K> prompt host-stop make-qemu-exit=-15
+PASS foreign expected diagnostic and K> prompt host-stop make-qemu-exit=-15
