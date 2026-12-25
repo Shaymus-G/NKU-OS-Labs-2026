@@ -34,5 +34,6 @@ int cons_getc(void) {
         c = sbi_console_getchar();
     }
     local_intr_restore(intr_flag);
-    return c;
+    // Legacy SBI reports -1 for no input. getchar polls until nonzero.
+    return c < 0 ? 0 : c;
 }

@@ -3,6 +3,7 @@
 #include <sem.h>
 #include <monitor.h>
 #include <assert.h>
+#include <check_sync.h>
 
 #define N 5 /* 哲学家数目 */
 #define LEFT (i-1+N)%N /* i的左邻号码 */
@@ -196,6 +197,9 @@ int philosopher_using_condvar(void * arg) { /* arg is the No. of philosopher 0~N
 }
 
 void check_sync(void){
+#ifdef LAB7_CHALLENGE
+    check_extra();
+#endif
 
     int i, pids[N];
 

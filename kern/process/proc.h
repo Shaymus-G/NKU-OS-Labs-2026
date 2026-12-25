@@ -47,6 +47,7 @@ struct proc_struct
     int runs;                               // the running times of Proces
     uintptr_t kstack;                       // Process kernel stack
     volatile bool need_resched;             // bool value: need to be rescheduled to release CPU?
+    struct checked_mutex *waiting_on;       // Lab7: NULL outside a checked lock wait
     struct proc_struct *parent;             // the parent process
     struct mm_struct *mm;                   // Process's memory management field
     struct context context;                 // Switch here to run process
