@@ -1,209 +1,137 @@
-# Lab6 进程调度实验报告
+# Lab7 同步互斥实验报告
 
 | 姓名 | 学号 | 主要工作 |
 | --- | --- | --- |
-| 国峻赫 | 2412082 | 迁移内存、陷入和进程生命周期，初始化 PCB，接入时钟与调度框架 |
-| 陈铭宇 | 2412559 | RR、系统调用与用户库、FIFO、有限作业基准和用户态专项测试 |
-| 尚文轩 | 2412456 | Stride、SJF、HRRN、经典 CFS 的单核实现，联合回归、定量分析与报告汇总 |
+| 国峻赫 | 2412082 | 迁移前序内核，接入定时睡眠与唤醒，分析信号量和等待队列 |
+| 陈铭宇 | 2412559 | 实现 Hoare 式条件变量，验证通知、交接与嵌套等待 |
+| 尚文轩 | 2412456 | 实现管程版哲学家、死锁与重入探测、简化 RCU，完成联合验证与报告汇总 |
 
-本实验研究多个进程同时可运行时，内核如何选择下一个进程，以及调度规则如何影响 CPU 份额和作业响应。我们先恢复 Lab2 至 Lab5 的进程运行环境，把进程登记、就绪排队和上下文切换分开，再依次实现 RR、Stride 和扩展策略。最终内核默认使用 Stride。
+## 实验目标与执行顺序
 
-实验基于 `lab6` 分支的 `360ab9c`，运行环境为 [GCC 10.2.0、QEMU 6.2.0](docs/logs/c-lab6/bench/environment.log)、[OpenSBI 1.3、单 hart、128 MiB](docs/logs/c-lab6/grade/default-qemu.log)。教师评分 **60/60**。独立实验中，固定权重的 Stride 在 15 万次派发后达到 1∶2∶3∶4∶5，六种策略在四种负载上共完成 72 次测量。
+当线程暂时拿不到资源时，内核需要使它停止运行，又要保证条件满足后它能回到正确的执行位置。实验从单个许可的获取和交付出发，用信号量构造条件变量，再用管程维护多项资源的联合分配。两个扩展分别研究等待关系形成环路和共享对象仍被旧读者引用时的处理方法。
 
-## 调度框架
+[启动入口](kern/init/init.c)初始化调度器、进程和时钟。idle 首次调度后，[`init_main`](kern/process/proc.c)记录空闲页数，在内核线程上下文中调用一次 `check_sync`。框架先创建五个信号量版线程，逐一 `do_wait`，然后初始化管程，创建并回收五个管程版线程，最后释放条件变量数组。两组使用独立的状态数组，先后运行。之后内核启动用户程序，待子进程全部退出，检查进程关系及空闲页数是否恢复。
 
-### 从内核启动到首次调度
+思考和进餐通过 `do_sleep` 模拟。时间为零时直接返回，否则线程将栈上的定时器加入相对期限队列，设置 `PROC_SLEEPING` 和 `WT_TIMER`，再调用 `schedule`。线程睡眠期间内核栈仍然存在。[时钟中断](kern/trap/trap.c)重设下一次时钟事件并推进节拍，[`run_timer_list`](kern/schedule/sched.c)处理同一节拍到期的线程并通知调度策略一次。若睡眠线程提前被唤醒，恢复执行后也要删除尚未到期的定时器，防止函数返回后队列仍指向旧栈帧。
 
-[内核入口](kern/init/init.c) 先初始化物理内存、异常入口和虚拟内存。接着 `sched_init()` 初始化定时器链表，选定 `sched_class`，令 `rq` 指向全局运行队列，设置最大时间片并调用策略的 `init`。随后 `proc_init()` 建立 PID 0 的 idle 和 PID 1 的 init。此时第一次唤醒 init 就需要向队列插入节点，因此调度器必须先于进程初始化。时钟和中断开启后，`cpu_idle()` 根据初始调度请求进入 `schedule()`，init 得到执行机会，再创建启动用户程序的线程。
+## 信号量和等待队列如何配合
 
-[alloc_proc](kern/process/proc.c) 把 `rq` 置空，初始化 `run_link` 与斜堆节点 `lab6_run_pool`，把 `time_slice`、`lab6_stride` 设为 0，`lab6_priority` 设为 1。扩展字段随 PCB 清零。只有在内核栈、地址空间、寄存器现场和进程关系都准备好后，`do_fork()` 才通过 `wakeup_proc()` 发布新进程。
+以初值为 0 的信号量为例，线程甲执行 `down`，随后线程乙执行 `up`。以下按 [sem.c](kern/sync/sem.c)、[wait.c](kern/sync/wait.c) 和 [sched.c](kern/schedule/sched.c) 的实际调用关系回答手册中的五个问题。
 
-### Lab5 与 Lab6 的差异
+**`semaphore_t` 管理什么？** `sem_init` 设置可用许可数 `value`，并初始化等待队列。许可充足时 `down` 减一返回。`try_down` 也尝试获取，但在无许可时立即返回失败。该实现用队列记录等待者，`value` 不需要降为负数。
 
-本组 Lab5 的 `schedule()` 从 `proc_list` 上循环查找可运行者，没有独立的 `struct run_queue`。该链表还登记了睡眠、僵尸等进程。若仍沿用原查找方式，唤醒先后、优先级和策略维护的候选顺序都可能被绕过。
+**`wait_queue_t` 保存什么？** `wait_queue_init` 建立带表头的循环双向链表。每个等待项 `wait_t` 关联一个进程、队列以及唤醒标志。甲在自己的内核栈上建立等待项，阻塞期间保留该栈。队列保存了将来应唤醒谁以及等待次序，独立于调度器的就绪队列。
 
-Lab6 保留进程登记链表，同时用 [run_queue](kern/schedule/sched.h) 管理正在排队等待 CPU 的就绪进程。`proc_num` 统计队内成员，`max_time_slice` 给出配额上限。RR 和 FIFO 需要常数时间的尾插与取首，使用 `run_list`。Stride 需要快速取最小累计值，使用斜堆根 `lab6_run_pool`。运行进程也可处于 `PROC_RUNNABLE`，但已从队列摘除。idle 始终在普通队列外。
+**`down` 为什么阻塞？** 甲发现许可数为 0，在本地中断保护下调用 `wait_current_set`，标为 `PROC_SLEEPING`，登记 `WT_KSEM` 并入队。检查许可与登记等待之间不能被一次发放许可的操作打断，否则可能漏掉唤醒。甲随后调用 `schedule` 让出 CPU，避免占用处理器反复检查。
 
-[公共框架](kern/schedule/sched.c) 通过函数指针调用下表中的策略操作。容器结构和排序规则发生变化时，进程阻塞、恢复现场和地址空间切换仍沿用同一条路径。
+**`up` 为什么能唤醒甲？** 乙执行 `__up` 时，若队列为空就增加许可。队列非空则通过 `wait_queue_first` 选中队首，调用 `wakeup_wait` 写入唤醒标志、摘除等待项，并由 `wakeup_proc` 清除等待状态、置为 `PROC_RUNNABLE` 并入就绪队列。这次许可直接交给甲，`value` 仍为 0，第三个线程无法抢走。框架也提供 `wakeup_first`，这里实际使用的是取队首后显式唤醒的路径。
 
-| 调度类接口 | 调用时机 | 对状态的影响 |
+**为什么唤醒后还要调度？** 此时乙仍可能在 CPU 上执行。只有调度策略选中甲，`proc_run` 和 `switch_to` 恢复其上下文后，甲才从原来的 `schedule` 调用返回，完成等待项清理并检查唤醒原因。资源已经交付和线程正在执行是两个不同事件。
+
+## 用信号量实现 Hoare 式条件变量
+
+[管程](kern/sync/monitor.c)初始化时，入口 `mutex` 有一个许可，各条件的 `cv.sem` 和通知者队列 `next` 初值均为 0。`cv.count` 记录已登记的条件等待者，`next_count` 记录已让出管程、等待恢复的通知者。
+
+| 操作 | 执行权如何转移 | 保证的性质 |
 | --- | --- | --- |
-| `init` | 启动时绑定调度类后 | 建立空容器、计数、策略初值 |
-| `enqueue` | 新进程就绪、阻塞解除或当前进程回队 | 设置所属队列，加入节点，计数加一 |
-| `pick_next` | 每次重新选择 | 返回候选或 `NULL`，不出队。Stride 同时推进累计值 |
-| `dequeue` | 候选被选中后、运行前 | 清理节点和队列归属，计数减一 |
-| `proc_tick` | 普通进程收到时钟节拍 | 更新配额或服务量，按策略请求调度 |
-| `account` | 唤醒、调度、改权重前 | 扩展的可选回调，只有 CFS 使用，用于结清最后一个 tick 之后的运行时间 |
+| `cond_wait` | 先增加条件等待人数，再优先向 `next` 交还执行权，若无通知者才释放入口，随后在 `cv.sem` 等待 | 交出管程前已可被通知，等待期间其他线程能改变条件 |
+| `cond_signal` 且无人等待 | 直接返回 | 空通知不会被以后到达的线程消费 |
+| `cond_signal` 且有人等待 | 增加 `next_count`，唤醒一名条件等待者，通知者在 `next` 暂停 | 通知者与普通进入者都不能越过被通知者继续操作共享状态 |
+| 被通知者恢复 | 减少 `cv.count`，直接在管程中继续。离开或再次等待时优先唤醒通知者 | 无需再次获取 `mutex`。通知者从 `down(next)` 返回后减少 `next_count` |
 
-### 从时钟中断到上下文切换
+如果已登记的线程尚未实际执行 `down(cv.sem)`，此时的通知仍可由内部信号量暂存，供这名等待者消费。这与无人登记时丢弃通知相容。在 Mesa 语义下，通知者通常继续执行，被通知者需重新竞争入口并复查条件。本实验通过 `next` 明确安排了交接顺序。调度器决定下一条指令由谁执行，管程决定谁有权接触受保护状态。
 
-`IRQ_S_TIMER` 重设下一次时钟事件、递增 `ticks`，在 `current` 有效时调用 `sched_class_proc_tick(current)`。这里的 `need_resched` 把请求调度和实际切换分开。一次 tick 可以产生请求，但不能据此断定发生了进程切换。
+[RR 专项](docs/logs/lab7-c/b-rr.log)和 [Stride 专项](docs/logs/lab7-c/b-stride.log)覆盖空通知、单次唤醒、等待者再次等待、普通进入者竞争及嵌套通知。嵌套用例使两名通知者同时登记，检查恢复后各队列清空、计数归零、入口许可归一。详见[条件变量测试设计](docs/parts/lab7-b-condvar.md)。
 
-```mermaid
-flowchart TD
-    T["时钟中断，重设时钟并增加 ticks"] --> V{"current 有效？"}
-    V -->|否| R["返回原执行流"]
-    V -->|是| I{"当前为 idle？"}
-    I -->|是| D["标记请求，由 cpu_idle 检查"]
-    I -->|否| P["调度类 proc_tick"]
-    P --> U{"即将返回用户态？"}
-    U -->|否| R
-    U -->|是| E{"PF_EXITING 已置位？"}
-    E -->|是| X["do_exit"]
-    E -->|否| N{"need_resched 已置位？"}
-    N -->|否| R
-    N -->|是| S["schedule 关本地中断，结算并清请求"]
-    D --> S
-    X --> S
-    W["阻塞或主动调度"] --> S
-    S --> Q{"仍可运行且非 idle？"}
-    Q -->|是| A["enqueue 回队"]
-    Q -->|否| B["pick_next"]
-    A --> B
-    B --> F{"返回普通进程？"}
-    F -->|是| G["dequeue"]
-    F -->|否| H["选 idle"]
-    G --> J["next.runs 加一"]
-    H --> J
-    J --> K{"next 与 current 不同？"}
-    K -->|是| L["proc_run 切换页表与内核上下文"]
-    K -->|否| M["恢复本地中断状态"]
-    L --> M
-```
+## 管程版哲学家
 
-用户态陷入后，[trap](kern/trap/trap.c) 在返回用户态前检查请求和退出标志。普通 S 态中断返回不会强制切换，内核中的等待和退出路径会主动调度。`wakeup_proc()` 在关本地中断的范围内把非就绪进程改成可运行、清等待原因，非当前进程才入队。重复唤醒可运行进程会告警。进程切换时，`proc_run()` 按需切换地址空间并通过 `switch_to()` 保存、恢复内核上下文。
+五人围成环，`EATING` 表示已经取得两把叉子，包括已经获准但尚未实际开始进餐的时间。[核心代码](kern/sync/check_sync.c)只允许以下三类操作改变状态。
 
-## 时间片轮转与系统调用
+| 操作 | 条件和结果 |
+| --- | --- |
+| `phi_take_forks_condvar(i)` | 获取入口，登记为 `HUNGRY`，立即测试。尚未获准则在自己的条件变量上睡眠，返回时检查两侧均未进餐 |
+| `phi_test_condvar(i)` | 调用者已经拥有管程。仅本人饥饿且两侧都未进餐时，先写入 `EATING` 再通知本人 |
+| `phi_put_forks_condvar(i)` | 本人从 `EATING` 变为 `THINKING`，分别重检左邻和右邻，按 `next` 优先的规则离开 |
 
-[RR](kern/schedule/default_sched.c) 将 `run_link` 插到链表哨兵之前，即队尾。`pick_next` 查看哨兵的后继，空队列返回 `NULL`。出队使用 `list_del_init`，从而允许节点复用。入队检查 `rq == NULL` 和节点为空，防止重复挂接。剩余配额在 1 至 5 内就保留，耗尽、负数或超出上限则补到 5。tick 只在配额为正时递减，到零置请求。
+**安全性。** 初始无人进餐。唯一增加占用的操作在管程内先检查两位邻居，再写入状态，期间没有让出执行权。通知发生时占用已经可见。还叉只会移除占用，所以任意相邻两人始终不能同时进餐。五人环上最多有两位不相邻者同时进餐。实际进餐和思考都在管程外进行。
 
-[时钟驱动](kern/driver/clock.c) 在 10 MHz 时基上把下次事件安排在 100000 个计数后，名义节拍为 10 ms，完整 RR 轮次中的单个进程配额约 50 ms。[无主动让出测试](docs/logs/c-lab6/rr/b_interfaces-qemu.log) 捕捉到以下实际切换。
+**进展。** 若 4 号和 1 号正在吃饭，0 号等待。4 号先归还时，1 号仍在占用资源，0 号必须继续等。1 号归还后，0 号才可获准。反过来，若仅 0 号进餐，4 号与 1 号都在等待，0 号归还后可以先后批准两人。因此一次还叉必须检查两侧。每人要么同时取得两把叉子，要么空手等待，消除了各持一把叉子形成的循环等待。在已获准线程最终能运行并归还资源的前提下，系统可以推进。邻居仍可能交替占用资源，当前算法没有给出个体等待时长上界。
 
-```text
-B RR PREEMPT 5 -> 6 slice=0
-B RR PREEMPT 6 -> 7 slice=0
-B RR PREEMPT 7 -> 5 slice=0
-```
+**与信号量版的差异。** 对照版在批准时执行 `up(&s[i])`，即使本人尚未到达 `down`，许可仍能保存。管程版当场获准时没有等待者，通知为空操作，因此必须先检查 `state_condvar[i]`。无条件等待会让已获准线程错过此次机会。更多时序与断言见[哲学家专项分析](docs/parts/lab7-c-philosophers.md)。
 
-RR 对持续就绪的等权任务给出规律的运行机会。时间片缩短可降低首轮等待，但提高切换、地址空间和缓存开销。时间片拉长则使排在后面的交互任务等待更久，长于作业剩余时间时效果接近 FIFO。
+## Challenge 1　动态探测死锁和临界区重入
 
-[用户库](user/libs/syscall.c) 与 [内核分发器](kern/syscall/syscall.c) 按 RV64 寄存器传参。`a0` 传调用号及返回值，`a1` 至 `a5` 传参数，空位补零，指针保留完整宽度。内核检查编号和空表项。`gettime_msec()` 读取 `ticks × 10`，`lab6_setpriority()` 改变当前进程权重，零按 1 处理。测试还覆盖非法调用号、执行新 ELF、跨页写回、父子写隔离和内存不足时的回滚。
+[检查型互斥锁](kern/sync/checked_mutex.c)以持有者和进程的 `waiting_on` 字段构造等待图。申请一个已占用的锁时，在阻塞之前沿持有者的等待路径追踪。若回到申请者，则新增依赖闭合了环。释放时先把所有权交给队首并清除接收者的等待边，再唤醒它，保证图与实际许可分配一致。普通事件信号量没有唯一持有者，不能直接套用这个模型。
 
-**优先级 RR 的提示词扩展。** 要求每轮仍按队尾入队、队首派发，补充配额时按有界权重发放不同长度的时间片。明确定义权重上限、乘法溢出、变权生效时机和阻塞后余量。以持续争用下各权重的实际运行时间、低权重任务最大等待和零权重案例验收。这是设计题，本次 RR 实验保持等配额。
+[双锁实验](docs/logs/lab7-c/cycle.log)中，进程 1 持有 A，进程 2 持有 B 并阻塞在 A 上。进程 1 再申请 B 时，互斥、占有并等待、不可抢占及循环等待四项条件同时具备。内核打印 `1 → B → 2 → A → 1` 的两条依赖并进入 `kmonitor`。[交互记录](docs/logs/lab7-c/monitor-help.log)显示输入 `help` 后返回命令列表。
 
-**多核条件。** 当前单一 `current`、全局队列和本地关中断只能保护单 hart 操作。多核版本的规格还需约束每核运行者和队列、跨核锁顺序、迁移时的唯一归属、远程唤醒与重调度中断、负载均衡，并验证并发唤醒和迁移时同一进程不在两核同时运行。
+另有三个独立故障用例，分别检测[重复获取同一把锁](docs/logs/lab7-c/recursive.log)、[绕过锁进入已占用区域](docs/logs/lab7-c/overlap.log)和[非持有者释放](docs/logs/lab7-c/foreign.log)。临界区探针和锁的所有权检查相互独立。检测只覆盖接入这些接口的路径。
 
-## Stride 与权重
+## Challenge 2　简化 RCU 的发布与回收
 
-[Stride](kern/schedule/default_sched_stride.c) 用斜堆保存累计值。每次选取最小者，同值以 PID 决定，单次增量为 `max(1, floor(2²⁰ / max(1, weight)))`。框架紧接着移除被推进的根，合并仍有序的左右子堆。空队列、队列归属和时间片的处理与 RR 遵守相同契约。
+根据 [Linux RCU 文档](https://docs.kernel.org/RCU/whatisRCU.html) 中发布与延迟回收的思想，[实现](kern/sync/rcu.c)对每个域设置两个读计数槽。读者登记当前代并取得指针，退出时按令牌记录的原代扣减。写者发布初始化完成的新对象并翻转代号，只等待旧代计数清零。新读者能够读取新版本，不延长旧版本的宽限期。写锁串行化发布与等待，防止第二个写者过早复用旧槽。最后一个旧读者用信号量通知写者，写者获得旧指针后负责释放。
 
-若初始累计值相同，令 D 为最大增量、m 为本轮最小值。若所有值在 [m, m+D] 内，只推进最小者至多 D，更新后极差仍不超过 D。按归纳法，此性质对持续竞争者一直成立。只要 D < 2³¹，两个 32 位无符号键的模差就能确定相对方向。实现取 D = 2²⁰，用上次推进前的最小值把游离于当前窗口的陈旧键拉回下界。细节见[回绕、晚到进程和堆删除分析](docs/parts/c-stride.md)。
+[测试](kern/sync/check_rcu.c)让两名读者保留 v1，第一名写者发布 v2，另一读令牌已能取得 v2。第二名写者请求更新到 v3 时阻塞在写锁上。退出一名旧读者后回收数为 0，两名都退出后回收数变为 1，v2 仍可读取。随后退出 v2，完成第二次回收。再连续替换 64 次并撤销最后一次发布，合计回收 67 个对象，两个读计数和通知许可均归零。
 
-令进程 i 的派发次数为 nᵢ、单次增量为 dᵢ。累计值差有界，长期 nᵢdᵢ 与 nⱼdⱼ 近似相同，因此 nᵢ/nⱼ 近似 wᵢ/wⱼ。要把派发次数换算成 CPU 时间，还要求各进程持续就绪且用满相近长度的配额。[五进程固定权重测试](docs/logs/c-lab6/classes/callbacks-hello-1.log) 在 150000 次真实回调选择中得到 10000、20000、30000、40000、50000 次派发。
+该设计用于单 hart，读者可跨调度点，写者同步等待。不得在持有本域读令牌时同步更新该域。多核所需的跨核可见性和 Linux 的异步回调机制超出本模型。[扩展设计与用例](docs/parts/lab7-challenges.md)给出了两项挑战的接口约束和验证过程。
 
-### 用户态 priority 的结果
+## 联合验证与结果
 
-[教师程序](user/priority.c) 令五个子进程分别设置权重 1 至 5，在全局时间超过 2000 ms 后报告自旋次数 `acc`。下表按权重顺序列出第一轮原始计数。每个策略均独立启动三次。
+联合测试使用分支 `lab7` 的 `78b589587f6e91f07687f480ee7a4f2ffb120bbf`，环境为 WSL Ubuntu 22.04、GCC 10.2.0、QEMU 6.2.0、OpenSBI 1.3，单 hart、128 MiB。见[工具版本](docs/logs/lab7-c/environment.log)、[输入与镜像摘要](docs/logs/lab7-c/manifest.json)和[逐项结果](docs/logs/lab7-c/summary.log)。
 
-| 策略 | 权重 1 | 权重 2 | 权重 3 | 权重 4 | 权重 5 | 首轮 sched result |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| [RR](docs/logs/c-lab6/classes/rr-priority-1.log) | 844000 | 840000 | 844000 | 840000 | 832000 | 1 1 1 1 1 |
-| [Stride](docs/logs/c-lab6/classes/default-priority-1.log) | 412000 | 640000 | 856000 | 1064000 | 1316000 | 1 2 2 3 3 |
-| [CFS](docs/logs/c-lab6/classes/cfs-priority-1.log) | 304000 | 576000 | 856000 | 1140000 | 1412000 | 1 2 3 4 5 |
+| 实验 | 主要观察结果 |
+| --- | --- |
+| [默认 RR](docs/logs/lab7-c/hello.log) | 两组各 5 人，每人 4 轮，每组 20 次进餐，10 个线程退出。`hello pass.` 后通过内存检查 |
+| [定时睡眠](docs/logs/lab7-c/sleep.log)、[提前终止](docs/logs/lab7-c/sleepkill.log) | 10 次各 100 tick 合计 10000 ms。杀死睡眠进程后也通过回收检查 |
+| [forktest](docs/logs/lab7-c/forktest.log)、[写时复制](docs/logs/lab7-c/cow.log) | fork/wait 通过。父子进程分别写两页中的不同页，连续 8 轮核对各自数据和退出码 |
+| [Stride 权重](docs/logs/lab7-c/stride-priority.log) | 五个进程的工作量为 1168000、2268000、3260000、4328000、5388000，程序给出的整数比例为 1、2、3、4、5 |
+| [RR 边界](docs/logs/lab7-c/edges.log)、[Stride 边界](docs/logs/lab7-c/stride-edges.log) | 轮换五个中心位置，验证两侧阻塞和一次归还批准两人。增加至每人 32 轮，两种实现各进餐 160 次 |
+| [RR 扩展](docs/logs/lab7-c/extra.log)、[Stride 扩展](docs/logs/lab7-c/stride-extra.log) | 竞争线程按队列交接，原持有者重新排队成功。RCU 的并发读写、连续更新和撤销发布通过 |
+| 四种故障注入 | 各自打印预期原因、对象和进程号，停在内核监视器 |
 
-[三轮数据](docs/logs/c-lab6/classes/priority.csv) 中，权重 5 的平均工作份额由 RR 的 19.88% 上升到 Stride 的 30.62%。Stride 第一次选中子进程时，子进程还没来得及修改初始权重，已经按权重 1 计了一步。两秒窗口只能容纳约 40 个完整配额，首轮影响依然明显。程序每 4000 次检查一次截止时间，最后按第一个计数归一化取整，进一步压缩了差异。`acc` 是相同循环的工作量代理，不能直接当成精确 CPU 时间。
+[回归脚本](tools/lab7_c/verify.py)逐项在临时副本清理构建。十个正常场景均到达 `init check memory pass.`，四个故障场景在核对诊断和 `K>` 后由宿主主动停止，日志中的 `-15` 对应这一停止动作。日志按文本归档，统一换行、移除行末空白并转义固件输出中的空字节。框架中线程参数的指针宽度转换及 `user/testbss.c` 的越界测试语句仍有编译警告。
 
-## Challenge 1 · 有限作业比较
+### 教师评分与本机输出通道
 
-在 RR、Stride 之外实现了非抢占 [FIFO](kern/schedule/default_sched_fifo.c)、[SJF 和 HRRN](kern/schedule/default_sched_sjf.c)。FIFO 先到先服务，SJF 从当前就绪者中取最短估计，HRRN 最大化 `1 + 等待时间 / 预计服务时间`，同值均按入队顺序。估计在第一次唤醒前登记，普通进程默认 1。三者均保留主动让出、阻塞和退出引起的调度。
+[教师评分结果](docs/logs/lab7-c/grade.log)为条件变量 50/50、管程版哲学家 50/50，合计 **100/100**，退出码 0。两项扩展依据独立断言和运行记录验收。
 
-[统一基准](tools/lab6-sched-bench.py) 比较等长同批、长作业先入队、分批到达和最短作业排末四种情形。每次运行三个作业，每单位工作量为 20000000 次固定递推。六种策略分别重复三次，记录实际就绪、首次进入工作函数、完成及切换事件。在 S 态每 4096 次迭代检查一次已有调度请求。各作业完成后核对校验和与空闲页恢复。
+本机 OpenSBI 选择 semihosting。[直接评分](docs/logs/lab7-c/native-grade.log)显示 0/100。保留其注入后的同一镜像，重新运行并分开采集输出，[串口文件为 0 字节，宿主两路输出合计 9545 字节](docs/logs/lab7-c/console-sizes.log)，[控制台记录](docs/logs/lab7-c/native-console.log)包含两个 PASS 和最终回收标记。为此仅在评分命令上启用[控制台转接](tools/lab7_c/console/qemu-system-riscv64)，把 QEMU 的实际输出送入教师要求的文件。教师 Makefile、注入脚本、测试和判分逻辑保持原样。
 
-下表取工作量为 12、1、3 的同批场景。响应时间为首次执行减就绪，周转时间为完成减就绪。两列响应分别针对单个作业，周转取三个作业的平均值。时间单位均为 ms，切换次数包含 idle 和 init，仅在实际更换进程时增加。
+### 复现方法
 
-| 策略 | 短作业响应 | 长作业响应 | 平均周转 | 平均切换次数 |
-| --- | ---: | ---: | ---: | ---: |
-| RR | 51.07 | 0.14 | 324.2 | 12.0 |
-| Stride | 51.19 | 0.26 | 324.9 | 11.0 |
-| FIFO | 434.47 | 0.16 | 494.9 | 4.0 |
-| SJF | 0.12 | 146.70 | 255.2 | 6.0 |
-| HRRN | 446.06 | 0.20 | 506.7 | 4.0 |
-| CFS | 10.75 | 0.16 | 312.7 | 31.0 |
-
-SJF 把短作业提前，代价是长作业的首次响应延至 146.70 ms。若短作业晚两个 tick 到达，SJF 无法打断已运行的长作业，其短作业平均响应变为 417.47 ms。最短作业排末时，FIFO、SJF、HRRN 的首次执行顺序分别为 0→1→2、2→1→0、0→2→1。HRRN 首次选择时等待时间都为零，第一项结束后才体现等待与长度的比值。
-
-因而，FIFO 适合重视简单顺序的有限批处理。SJF 在估计可靠时降低平均周转，但持续到来的短作业可能推迟长作业。HRRN 引入等待项来缓解这种偏向。RR 适合轮流响应，Stride 适合持续的加权分配。完整的[四场景统计与局限](docs/parts/challenge1-scheduler-comparison.md)列出 24 组均值、样本标准差、等待时间和直接作业切换次数，原始材料见[作业表](docs/logs/c-lab6/bench/jobs.csv)和[运行轨迹索引](docs/logs/c-lab6/bench/runs.json)。
-
-## Challenge 2 · 经典 CFS 的单核实现
-
-如果一个线程每次获选后很快主动让出，另一个用完整个时间片，单纯统计派发次数就会高估前者得到的服务。[本组 CFS](kern/schedule/default_sched_cfs.c) 参考 [Linux 经典 CFS 设计文档](https://docs.kernel.org/scheduler/sched-design-CFS.html)，用 `rdtime` 的实际增量按 `1024 / weight` 加权，增加进程的 `vruntime`。时钟到来、调度、唤醒其他任务以及改权重前结算，避免漏掉不足一个 tick 的执行时间。带权的服务量越少，进程越靠近队首。
-
-运行队列维护不下降的 `min_vruntime`。新进程和睡眠返回者的过旧值会被抬到这个下界。同值按先后顺序入队。tick 到来时，如果队首的虚拟运行时间不大于当前进程，就请求重新调度。小规模实验采用有序链表，入队 O(n)、取首 O(1)，省去了完整红黑树和多核负载均衡机制。
-
-三轮 `priority` 中权重 5 平均获得 33.11% 的工作量。等长负载下，CFS 平均首次响应 10.4 ms，切换 47 次。RR 分别为 51.3 ms 和 10 次。更快响应伴随更频繁的切换，实验没有单独测出每次切换的耗时。详见[记账方法与测试边界](docs/parts/challenge2-cfs.md)。
-
-## 验证与复现
-
-### 教师评分及独立验证
-
-[评分日志](docs/logs/c-lab6/grade/final.log) 记录了退出码 0。原版脚本显示如下。
-
-```text
-lab6 injection complete
-priority:                (3.7s)
-  -check result:                               -RR Scheduler:                             OK
-  -Stride Scheduler:                         OK
-OK
-  -check output:                             OK
-Total Score: 60/60
-```
-
-教师脚本检查 RR 和 Stride 回调各 10 分，用户程序关键输出 30 分，基础自检 10 分。权重比例和扩展策略另做验证。
-
-| 验证 | 实际结果 | 证据 |
-| --- | --- | --- |
-| 默认启动与策略选择 | 默认 Stride 运行 hello 和 priority，冲突宏在编译期被拒绝 | [启动](docs/logs/c-lab6/grade/default-qemu.log)、[权重](docs/logs/c-lab6/grade/priority-qemu.log)、[互斥](docs/logs/c-lab6/grade/conflict.log) |
-| RR 回归 | 10 个基础用例、ABI 与抢占专项、COW 专项均通过 | [12 项](docs/logs/c-lab6/rr/summary.log) |
-| Stride 回归 | 10 个基础用例和 COW 专项均通过，专项空闲页 31512 → 31512 | [11 项](docs/logs/c-lab6/stride/summary.log)、[COW](docs/logs/c-lab6/stride/c_lifecycle-qemu.log) |
-| 回调和用户程序 | 28 次启动，含三种策略的权重重复实验 | [结果](docs/logs/c-lab6/classes/validation.log) |
-| 有限作业 | 72 次基准、216 条作业记录，另有 FIFO 的 4 次普通启动 | [结果](docs/logs/c-lab6/bench/validation.log)、[统计](docs/logs/c-lab6/bench/summary.csv) |
-
-### 构建与切换
-
-在仓库根目录执行，切换策略前清理旧对象。以下命令适用于尚文轩的 WSL 环境，其他环境使用各自的交叉工具链路径。
+在本机 WSL 仓库根目录执行。普通运行看到回收标记后，按 Ctrl+A，松开再按 X 退出。教师评分使用固定临时目录，应串行运行。
 
 ```bash
 source ~/OSopt/env.sh
 cd ~/NKU-OS-Labs-2026
-make clean
-make -j4 build-priority
+unset DEFS
+make clean && make -j4
 make qemu
+
+PATH="$PWD/tools/lab7_c/console:$PATH" make grade
+python3 tools/lab7_c/verify.py --log-dir "$(mktemp -d)/lab7"
+make clean && make -j4
 ```
 
-看到 `init check memory pass.` 后，按 Ctrl+A，松开后按 X 退出。内核中 init 仍存活，日志中的宿主停止是测试结束方式。要比较 RR，执行 `make clean && DEFS=-DLAB6_SCHED_RR make -j4 build-priority && make qemu`。显式策略宏统一以 `LAB6_SCHED_` 开头，可选后缀为 `RR`、`STRIDE`、`FIFO`、`SJF`、`HRRN` 和 `CFS`。加入新策略时定义类对象和回调，在 [default_sched.h](kern/schedule/default_sched.h) 声明，在 `sched_init` 的互斥检查与绑定分支中登记即可。
+如果固件使用 UART 且评分器能直接读取输出，评分行可用 `make grade`。单独演示扩展可执行以下命令。切换宏值时要清理重建，`1` 为正常竞争和 RCU，`2` 至 `5` 依次为等待环、递归获取、临界区重叠和越权释放。
 
 ```bash
-make grade GDB=./tools/lab6-grade-gdb
-python3 tools/check-lab6-b.py --log-dir /tmp/lab6-rr
-python3 tools/check-lab6-b.py --policy stride --log-dir /tmp/lab6-stride
-python3 tools/check-lab6-c.py --log-dir /tmp/lab6-classes
-python3 tools/lab6-sched-bench.py --policies rr fifo stride sjf hrrn cfs \
-  --smoke --repeats 3 --log-dir /tmp/lab6-bench
+make clean && make -j4 DEFS=-DLAB7_CHALLENGE=1
+make qemu DEFS=-DLAB7_CHALLENGE=1
 ```
 
-本机 OpenSBI 使用 semihosting，裸 `make grade` 的[首次日志](docs/logs/c-lab6/grade/native-initial.log)显示 `no $qemu_out`。[转接脚本](tools/lab6-grade-gdb) 将 GDB 实际收到的输出追加到评分器读取的文件。课程的评分条件、测试程序和 QEMU 包装器未改。若本机输出已直接进入串口文件，可直接运行 `make grade`。评分会清理构建产物。
+## 规格、提示词与迭代
 
-## 需求设计与问题修正
-
-| 模块 | 提示词与规格设计 | 发现与修正 |
+| 任务 | 规格与提示词的组织方式 | 实际核对与修正 |
 | --- | --- | --- |
-| [公共框架](docs/parts/a-scheduler-framework.md) | [国峻赫的记录](docs/prompts/a-lab6-ai-assistance.md) 将 PCB、tick 和队列归属分别写为可检查的前后条件 | 旧的第 100 tick 早停会截断约两秒的用户程序。评分模式改在回收检查后进入监视器 |
-| [RR 和系统调用](docs/parts/b-round-robin.md) | [陈铭宇的规格](docs/prompts/b-lab6-rr-syscall.md) 约束余量、节点复用、RV64 参数宽度及分发边界 | 在清除请求之前采集过期原因，在真正换人时记录切换，避免进程回队时补满配额而漏记时间片耗尽 |
-| [FIFO 和基准](docs/parts/b-fifo-benchmark.md) | [基准提示词](docs/prompts/b-lab6-fifo-bench.md) 固定计算量和事件定义 | 初次负载不足一片，扩大迭代量。首次执行采样从派发点移到工作函数入口 |
-| [Stride 和扩展](docs/parts/c-stride.md) | [尚文轩的规格和完整提示词](docs/prompts/c-lab6.md) 规定回绕差值、归属、权重边界、非抢占和时间记账 | 发现长时间睡眠后键可能离开可比较区间，增加窗口校正和迟到测试。分离短窗口工作量与长期派发比例 |
+| [前序迁移与理解题](docs/parts/lab7_a_report.md) | 限定复用 Lab7 的线程、信号量和定时器接口，要求沿一次阻塞与唤醒解释状态、队列和调用关系 | 迁移时发现分页切换低地址取指和非叶页表项权限问题，补过渡映射并修正标志。用睡眠和提前唤醒验证时钟路径 |
+| [条件变量](docs/prompts/lab7-b-condvar.md) | 指明调用者持有管程，分别约束空通知、单人交接、再次等待和计数恢复 | 双重包含检查发现头文件保护宏拼写问题，修正后通过编译及两种调度专项 |
+| [哲学家与两个扩展](docs/prompts/lab7-c.md) | 把资源批准、等待图闭环、旧对象可回收时刻分别写成可断言的条件，并保留教师框架 | 手册类型与附件不一致时采用教师函数指针要求的 `int32_t`。补入真实等待者测试，定位评分通道差异。监视器反复打印提示符时追踪到 SBI 无输入返回负数，按 `cons_getc` 契约归一为 0 |
+
+组员阶段记录保留了当时的测试范围。联合结果采用本节所列源码和日志，条件变量隔离测试与正式评分分别留证。
 
 ## 与操作系统原理的联系
 
-可运行状态描述运行资格，就绪队列进一步区分排队者和执行者。调度类负责选择，分派路径负责切换现场，这对应机制与策略的分离。时间片限定连续服务机会，权重规定长期份额，响应、等待和周转则衡量不同的用户体验。实验中的 CPU 负载、声明长度、单 hart 和统一检查点使这些目标易于对照，也限定了结果的适用范围。
+本实验在三个层面区分了资源、执行权和对象寿命。信号量保存许可，条件变量协助等待共享谓词，调度器负责从就绪线程中选择执行者。哲学家问题通过一次性分配破坏持有并等待条件，检查型互斥锁则在申请时检测循环等待。RCU 将对象何时对新读者可见与旧对象何时能释放分开，代价是额外版本占用和写者等待。
 
-本实验未涉及多核亲和性与跨核运行队列迁移、实时任务的截止期和可调度性分析、互斥资源导致的优先级反转与继承，以及 I/O 密集任务的动态服务时间预测。仅凭这些有限作业的均值无法推断上述条件下的行为。
+课程环境只在单 hart 上验证。本地关中断能保护短小的队列操作，却不能阻止另一颗 CPU 同时修改共享数据。多核内存一致性、优先级反转及优先级继承、带超时或取消的条件等待、一般资源图的死锁恢复，以及严格的无饥饿保证，仍需要独立机制和验证。
