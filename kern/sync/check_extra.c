@@ -68,5 +68,8 @@ check_extra(void)
     assert(do_wait(first, NULL) == 0 && do_wait(second, NULL) == 0);
     assert(!a.owner && a.gate.value == 1 && wait_queue_empty(&a.gate.wait_queue));
     cprintf("[sync] contention, direct handoff and reuse PASS\n");
+#if LAB7_CHALLENGE == 1
+    check_rcu();
+#endif
 }
 #endif
